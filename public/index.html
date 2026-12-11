@@ -1,0 +1,3142 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vitamine Bakken &amp; Lichaam-Simulator — Begrijp Hoe Het Werkt</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F6F4EF;
+      --surface: #FFFFFF;
+      --surface-subtle: #EFECE5;
+      --ink: #18181B;
+      --ink-muted: #52525B;
+      --ink-faint: #71717A;
+      --border: rgba(24, 24, 27, 0.10);
+      --border-strong: rgba(24, 24, 27, 0.18);
+      --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.04), 0 4px 12px rgba(24, 24, 27, 0.03);
+      --shadow-md: 0 8px 30px rgba(24, 24, 27, 0.08);
+      --radius-lg: 20px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(rgba(24, 24, 27, 0.045) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--ink);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding-left: 28px;
+      padding-right: 28px;
+    }
+
+    /* Header */
+    .page-header {
+      padding-top: 32px;
+      padding-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .title-block { max-width: 720px; }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 10px;
+    }
+
+    .eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: #16A34A; }
+
+    h1 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: clamp(1.85rem, 3.2vw, 2.7rem);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.08;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .subtitle { font-size: 15px; color: var(--ink-muted); max-width: 68ch; }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 15px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+    .btn-primary { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+    .btn-primary:hover { background: #27272A; }
+
+    /* =====================================================================
+       BODY SIMULATOR (Interactief SVG-lichaam + Voice-over tijdlijn)
+    ===================================================================== */
+    .sim-section { margin-bottom: 22px; }
+
+    .sim-shell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .sim-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: linear-gradient(90deg, rgba(239, 236, 229, 0.65), rgba(255, 255, 255, 0.8));
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sim-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+    }
+
+    .sim-vit-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      background: #FAF9F6;
+      align-items: center;
+    }
+
+    .sim-vit-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .sim-vit-btn:hover { border-color: var(--ink); color: var(--ink); }
+
+    .sim-vit-btn.active {
+      color: #FFFFFF;
+      border-color: transparent;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+      transform: translateY(-1px);
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 460px) 1fr;
+      gap: 0;
+    }
+
+    .sim-shell.collapsed .sim-vit-strip,
+    .sim-shell.collapsed .sim-grid { display: none; }
+    .sim-shell.collapsed .sim-topbar { border-bottom: none; }
+
+    .sim-stage {
+      background: #FAF9F6;
+      border-right: 1px solid var(--border);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sim-stage svg {
+      width: 100%;
+      max-width: 420px;
+      height: auto;
+      display: block;
+    }
+
+    .organ-node {
+      transition: fill 0.35s ease, stroke 0.35s ease, opacity 0.35s ease;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.92); opacity: 0.75; }
+      70% { transform: scale(1.22); opacity: 0; }
+      100% { transform: scale(1.22); opacity: 0; }
+    }
+
+    .pulse-circle {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 1.8s ease-out infinite;
+    }
+
+    .sim-story {
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .sim-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sim-metaphor-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--ink);
+      border-radius: 12px;
+      padding: 12px 15px;
+    }
+
+    .sim-metaphor-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--ink-faint);
+      margin-bottom: 3px;
+    }
+
+    .sim-metaphor-text {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* Interactive Voice-over / Storyboard Player */
+    .player-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .step-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .step-tab {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 7px 8px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .step-tab:hover { border-color: var(--ink-muted); }
+
+    .step-tab.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    .step-tab-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      opacity: 0.7;
+      display: block;
+    }
+
+    .step-tab-name {
+      font-size: 11.5px;
+      font-weight: 600;
+      display: block;
+      margin-top: 1px;
+    }
+
+    .narrator-text {
+      font-size: 14.5px;
+      color: var(--ink);
+      line-height: 1.55;
+      min-height: 66px;
+      margin-bottom: 10px;
+    }
+
+    .narrator-example {
+      background: #FAF9F6;
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-bottom: 14px;
+    }
+
+    .narrator-example strong { color: var(--ink); }
+
+    .player-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .player-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .ctrl-btn:hover { background: var(--surface-subtle); }
+    .ctrl-btn.primary { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+    .ctrl-btn.active-voice { background: #EFF6FF; border-color: #3B82F6; color: #1D4ED8; }
+
+    .state-switch {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      padding: 3px;
+      border-radius: 10px;
+      gap: 3px;
+    }
+
+    .state-switch button {
+      border: none;
+      background: transparent;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      color: var(--ink-muted);
+    }
+
+    .state-switch button.active-ok { background: #15803D; color: #FFFFFF; }
+    .state-switch button.active-low { background: #DC2626; color: #FFFFFF; }
+
+    .sim-bottom-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .sim-info-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .sim-info-card strong { color: var(--ink); display: block; font-size: 11px; font-family: 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 3px; }
+
+    /* =====================================================================
+       COLLAPSIBLE STRIPS (3 KERNREGELS & TEST DAGMENU)
+    ===================================================================== */
+    .strip-section { margin-bottom: 16px; }
+
+    .strip-shell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .strip-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .strip-toggle {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--ink-muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+
+    .strip-shell.collapsed .strip-body { display: none; }
+
+    .primer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border-top: 1px solid var(--border);
+    }
+
+    .primer-card {
+      background: var(--surface);
+      padding: 15px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .primer-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .primer-term { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+    .primer-plain { font-size: 12px; color: var(--ink-muted); }
+
+    .mini-switch {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      padding: 2px;
+      border-radius: 9px;
+      gap: 2px;
+    }
+
+    .mini-switch button {
+      border: none;
+      background: transparent;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .mini-switch button.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+    .primer-svg-box {
+      background: #FAF9F6;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+    }
+
+    .primer-svg-box svg { width: 100%; height: auto; display: block; }
+    .primer-svg-box rect, .primer-svg-box line, .primer-svg-box text { transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+    .primer-caption { font-size: 12.5px; color: var(--ink-muted); line-height: 1.45; }
+    .primer-caption strong { color: var(--ink); }
+
+    /* Meal Tester */
+    .meal-body {
+      padding: 14px 20px 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .meal-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+
+    .meal-chip {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .meal-chip:hover { border-color: var(--ink); }
+    .meal-chip.selected { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+    .meal-chip.oil-chip.selected { background: #CA8A04; border-color: #CA8A04; color: #FFFFFF; }
+
+    .meal-feedback {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    /* =====================================================================
+       CONTROLS BAR & 13 VITAMINE-BAKKEN
+    ===================================================================== */
+    .controls-wrap { margin-bottom: 20px; }
+
+    .controls-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .controls-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .control-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-faint);
+    }
+
+    .seg-control {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: var(--surface-subtle);
+      padding: 4px;
+      border-radius: 13px;
+    }
+
+    .seg-btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      background: transparent;
+      border: none;
+      padding: 6px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.2;
+      text-align: left;
+    }
+
+    .seg-btn.inline-btn { flex-direction: row; align-items: center; gap: 5px; padding: 7px 11px; }
+    .seg-btn .btn-sub { font-size: 10.5px; color: var(--ink-faint); font-weight: 400; }
+    .seg-btn:hover { color: var(--ink); }
+    .seg-btn.active { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(24,24,27,0.09); }
+
+    .search-input {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink);
+      min-width: 220px;
+      outline: none;
+    }
+
+    .search-input:focus { border-color: var(--ink); background: var(--surface); }
+
+    .metric-explainer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 11px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .metric-explainer strong { color: var(--ink); }
+
+    .legend-inline { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--ink-faint); }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .grad-swatch { width: 48px; height: 9px; border-radius: 99px; background: linear-gradient(90deg, #18181B 0%, rgba(24,24,27,0.18) 100%); }
+
+    /* Grid */
+    .grid-wrap { padding-bottom: 44px; }
+    .vitamins-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); gap: 20px; }
+
+    .vitamin-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 16px 13px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .vitamin-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--border-strong); }
+
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .vit-heading { display: flex; align-items: center; gap: 10px; }
+
+    .vit-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Fraunces', Georgia, serif;
+      font-weight: 700;
+      font-size: 18px;
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    .vit-title { font-family: 'Fraunces', Georgia, serif; font-size: 17px; font-weight: 600; line-height: 1.15; color: var(--ink); }
+    .vit-goal-line { font-size: 12.5px; font-weight: 600; color: var(--ink-muted); margin-top: 2px; }
+    .vit-chem { font-size: 11px; color: var(--ink-faint); }
+
+    .pills-col { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+
+    .solubility-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 7px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .solubility-pill.fat { background: #FEF3C7; border-color: #FDE68A; color: #92400E; }
+    .solubility-pill.water { background: #E0F2FE; border-color: #BAE6FD; color: #075985; }
+
+    .ul-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      color: #B45309;
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      padding: 2px 6px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .meal-meter { background: #FAF9F6; border: 1px solid var(--border); border-radius: 10px; padding: 7px 10px; margin: 6px 0 4px; font-size: 11.5px; }
+    .meal-meter-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-weight: 600; }
+    .meal-track { height: 7px; background: #E4E4E7; border-radius: 99px; overflow: hidden; }
+    .meal-fill { height: 100%; border-radius: 99px; transition: width 0.35s ease; }
+    .meal-warn { font-size: 10.5px; color: #B91C1C; margin-top: 4px; font-weight: 600; }
+
+    .bin-svg-wrap { width: 100%; margin: 4px 0 6px; }
+    .bin-svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .svg-layer { cursor: pointer; transition: filter 0.15s ease; }
+    .svg-layer:hover { filter: brightness(0.94); }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--ink-faint);
+    }
+
+    .adh-tag { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 500; color: var(--ink-muted); }
+
+    .card-footer-actions { display: flex; align-items: center; gap: 10px; }
+
+    .detail-link {
+      font-weight: 600;
+      color: var(--ink);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 11.5px;
+      font-family: inherit;
+    }
+
+    .detail-link:hover { text-decoration: underline; }
+    .detail-link.sim-jump { color: #2563EB; }
+
+    /* =====================================================================
+       BRONNEN & METHODOLOGIE
+    ===================================================================== */
+    .sources-section { padding-bottom: 56px; }
+
+    .sources-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px 28px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sources-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sources-header h2 { font-family: 'Fraunces', Georgia, serif; font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+    .sources-header p { font-size: 13.5px; color: var(--ink-muted); max-width: 68ch; }
+
+    .method-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 14px; margin-bottom: 22px; }
+    .method-box { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
+    .method-box h3 { font-size: 13.5px; font-weight: 700; margin-bottom: 5px; color: var(--ink); }
+    .method-box p { font-size: 12.5px; color: var(--ink-muted); line-height: 1.5; }
+
+    .sources-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 12px; }
+
+    .source-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .source-card:hover { border-color: var(--ink); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+    .source-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .source-name { font-weight: 700; font-size: 14px; color: var(--ink); }
+    .source-tag { font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 600; text-transform: uppercase; padding: 2px 7px; border-radius: 99px; background: var(--surface-subtle); color: var(--ink-muted); }
+    .source-desc { font-size: 12.5px; color: var(--ink-muted); line-height: 1.45; }
+    .source-url { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #2563EB; margin-top: 2px; }
+    .disclaimer-line { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 12px; color: var(--ink-faint); }
+
+    /* Tooltip & Modal */
+    .tooltip {
+      position: fixed;
+      z-index: 1000;
+      pointer-events: none;
+      background: #18181B;
+      color: #FAFAFA;
+      padding: 10px 13px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+      max-width: 275px;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.12s ease, transform 0.12s ease;
+    }
+
+    .tooltip.visible { opacity: 1; transform: translateY(0); }
+    .tooltip-title { font-weight: 700; font-size: 13.5px; margin-bottom: 3px; display: flex; justify-content: space-between; gap: 8px; }
+    .tooltip-grid { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: 11.5px; color: #D4D4D8; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.12); }
+    .tooltip-grid span:nth-child(even) { text-align: right; font-family: 'JetBrains Mono', monospace; color: #FFFFFF; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(24,24,27,0.52); backdrop-filter: blur(4px); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 22px;
+      max-width: 820px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.22);
+      border: 1px solid var(--border);
+      padding: 24px 28px;
+    }
+
+    .modal-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+    .modal-close { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: var(--bg); color: var(--ink); font-size: 18px; cursor: pointer; }
+    .modal-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-bottom: 18px; }
+    .meta-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; }
+    .meta-box-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-faint); margin-bottom: 3px; }
+    .meta-box-val { font-size: 13px; font-weight: 600; color: var(--ink); line-height: 1.4; }
+
+    .detail-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .detail-table th { text-align: left; font-family: 'JetBrains Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-faint); padding: 8px; border-bottom: 1px solid var(--border-strong); }
+    .detail-table th.num, .detail-table td.num { text-align: right; font-family: 'JetBrains Mono', monospace; }
+    .detail-table td { padding: 9px 8px; border-bottom: 1px solid var(--border); }
+    .tag-mini { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 5px; background: var(--surface-subtle); color: var(--ink-muted); margin-left: 5px; font-weight: 600; }
+    .tag-mini.drink { background: #E0F2FE; color: #0369A1; }
+    .tag-mini.vegan { background: #DCFCE7; color: #15803D; }
+
+    .modal-sources { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .modal-sources-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ext-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: #1D4ED8; background: #EFF6FF; border: 1px solid #BFDBFE; padding: 5px 11px; border-radius: var(--radius-pill); text-decoration: none; }
+    .ext-pill:hover { background: #DBEAFE; }
+
+    .empty-state { grid-column: 1 / -1; text-align: center; padding: 56px 20px; background: var(--surface); border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); color: var(--ink-muted); }
+
+    /* Versiebadge, Footer & Logboek Modal */
+    .version-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid #BBF7D0;
+      background: #F0FDF4;
+      color: #166534;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+    .version-btn:hover { background: #DCFCE7; transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+    .version-dot { width: 7px; height: 7px; border-radius: 50%; background: #16A34A; flex-shrink: 0; }
+
+    .site-footer {
+      padding-bottom: 40px;
+    }
+    .site-footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+    .footer-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .footer-version-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: #F0FDF4;
+      border: 1px solid #BBF7D0;
+      color: #166534;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .footer-link-btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-pill);
+      padding: 6px 12px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .footer-link-btn:hover { background: var(--surface-subtle); }
+
+    .changelog-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .changelog-entry {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 17px;
+    }
+    .changelog-entry.latest {
+      border-color: #86EFAC;
+      background: #F7FEF9;
+    }
+    .changelog-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .changelog-ver-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .changelog-ver {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+    .changelog-entry.latest .changelog-ver {
+      background: #15803D;
+    }
+    .changelog-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #DCFCE7;
+      color: #166534;
+    }
+    .changelog-date {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--ink-faint);
+    }
+    .changelog-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .changelog-items {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      line-height: 1.55;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    @media (hover: none) {
+      .tooltip { display: none !important; }
+    }
+
+    @media (max-width: 980px) {
+      .sim-grid { grid-template-columns: 1fr; }
+      .sim-stage { border-right: none; border-bottom: 1px solid var(--border); }
+      .primer-grid { grid-template-columns: 1fr; }
+      .sim-bottom-row { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .container { padding-left: 14px; padding-right: 14px; }
+      .page-header { padding-top: 20px; padding-bottom: 14px; gap: 12px; }
+      .header-actions { width: 100%; }
+      .btn, .version-btn { min-height: 38px; font-size: 12.5px; padding: 8px 12px; }
+      .sim-topbar { padding: 12px 14px; }
+      .sim-vit-strip {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding: 10px 14px;
+        gap: 6px;
+      }
+      .sim-vit-strip::-webkit-scrollbar { display: none; }
+      .sim-vit-btn { flex-shrink: 0; padding: 7px 12px; font-size: 12.5px; }
+      .sim-stage { padding: 12px 12px; }
+      .sim-story { padding: 14px 14px; gap: 12px; }
+      .player-card { padding: 13px 14px; }
+      .step-tabs { grid-template-columns: repeat(2, 1fr); }
+      .ctrl-btn { min-height: 36px; padding: 7px 12px; }
+      .controls-panel { padding: 14px 14px; }
+      .search-input { width: 100%; min-width: 0; }
+      .meal-body { padding: 12px 14px 14px; }
+      .modal-backdrop { padding: 10px; }
+      .modal, .sources-panel { padding: 16px; border-radius: 18px; }
+      .site-footer-inner { padding: 14px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="container page-header">
+    <div class="title-block">
+      <div class="eyebrow">
+        <span class="eyebrow-dot"></span>
+        13 Essentiële Vitamines · Lichaam-Simulator &amp; Voedselbakken
+      </div>
+      <h1>Vitamines: Hoe Ze Werken &amp; Waar Ze In Zitten</h1>
+      <p class="subtitle">
+        Zie eerst in het lichaam <strong>wat</strong> een vitamine is, <strong>hoe</strong> hij binnenkomt en <strong>waarom</strong> hij belangrijk is — op je eigen tempo met voorbeelden. Vergelijk daarna alle 13 voedselbakken en check onderaan de onafhankelijke bronnen.
+      </p>
+    </div>
+    <div class="header-actions">
+      <button class="version-btn" id="btnOpenChangelog" type="button" title="Bekijk versiegeschiedenis en logboek">
+        <span class="version-dot"></span>
+        <span id="headerVersionLabel">v1.1</span> · Logboek
+      </button>
+      <a class="btn" href="#bakken">Naar de 13 bakken &darr;</a>
+      <a class="btn" href="#bronnen">Bronnen &darr;</a>
+      <button class="btn btn-primary" id="btnExportSvg" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Exporteer SVG
+      </button>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       SECTIE 1: INTERACTIEVE LICHAAM- & ROUTE-SIMULATOR (4-STAPS VOICE-OVER)
+  ======================================================================== -->
+  <section class="container sim-section" id="simulator" aria-label="Interactieve Lichaam Simulator">
+    <div class="sim-shell" id="simShell">
+      <div class="sim-topbar">
+        <div class="sim-topbar-left">
+          <span class="section-pill">Stap-voor-stap · Zien &amp; Begrijpen</span>
+          <strong style="font-size:14.5px;">Wat doet deze vitamine in je lichaam?</strong>
+          <span style="font-size:13px; color:var(--ink-faint);">Kies een vitamine, klik Play of spoel zelf door de 4 stappen</span>
+        </div>
+        <button class="strip-toggle" id="simToggleBtn" type="button">Inklappen &minus;</button>
+      </div>
+
+      <!-- Vitamin quick selector -->
+      <div class="sim-vit-strip" id="simVitStrip" role="tablist" aria-label="Kies vitamine om te simuleren"></div>
+
+      <div class="sim-grid">
+        <!-- LEFT: SVG BODY + MOLECULE ROUTE + MECHANISM INSET -->
+        <div class="sim-stage">
+          <svg id="bodySvg" viewBox="0 0 420 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactief lichaam met organen en vitamineroute"></svg>
+          <div style="font-size:11.5px; color:var(--ink-faint); text-align:center;">
+            Elke vitamine is een <strong>unieke molecuulvorm (sleutel)</strong> die via maag &amp; darm naar specifieke organen reist.
+          </div>
+        </div>
+
+        <!-- RIGHT: VOICE-OVER STORYBOARD & CONTROLS -->
+        <div class="sim-story">
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <div class="sim-header-row">
+              <div class="vit-heading">
+                <div class="vit-badge" id="simBadge" style="width:46px; height:46px; font-size:21px;">K</div>
+                <div>
+                  <h2 class="vit-title" id="simTitle" style="font-size:22px;">Vitamine K</h2>
+                  <div class="vit-goal-line" id="simGoalLine">Bloedstolling &amp; botten</div>
+                  <div class="vit-chem" id="simChem">Fyllochinon (K1) &amp; Menachinon (K2)</div>
+                </div>
+              </div>
+              <div class="pills-col">
+                <span class="solubility-pill" id="simSolPill">Vetoplosbaar</span>
+                <span class="adh-tag" id="simNormTag" style="margin-top:2px;">AI: 70 µg/dag</span>
+              </div>
+            </div>
+
+            <!-- Everyday mechanical metaphor -->
+            <div class="sim-metaphor-box" id="simMetaphorBox">
+              <div class="sim-metaphor-label">Alledaagse vergelijking (de universele rol)</div>
+              <div class="sim-metaphor-text" id="simMetaphorText">Verkeersregelaar voor calcium + schakelaar voor lekkage-tape</div>
+            </div>
+
+            <!-- 4-step Interactive Voice-over Player -->
+            <div class="player-card">
+              <div class="step-tabs" id="simStepTabs">
+                <button type="button" class="step-tab active" data-step="0">
+                  <span class="step-tab-num">STAP 1</span>
+                  <span class="step-tab-name">De vorm</span>
+                </button>
+                <button type="button" class="step-tab" data-step="1">
+                  <span class="step-tab-num">STAP 2</span>
+                  <span class="step-tab-name">Uitpakken</span>
+                </button>
+                <button type="button" class="step-tab" data-step="2">
+                  <span class="step-tab-num">STAP 3</span>
+                  <span class="step-tab-name">De route</span>
+                </button>
+                <button type="button" class="step-tab" data-step="3">
+                  <span class="step-tab-num">STAP 4</span>
+                  <span class="step-tab-name">In het orgaan</span>
+                </button>
+              </div>
+
+              <div class="narrator-text" id="simNarratorText"></div>
+              <div class="narrator-example" id="simNarratorExample"></div>
+
+              <div class="player-controls">
+                <div class="player-btns">
+                  <button type="button" class="ctrl-btn" id="btnPrevStep" title="Vorige stap">&larr; Vorige</button>
+                  <button type="button" class="ctrl-btn primary" id="btnPlayPause">&#9654; Speel af</button>
+                  <button type="button" class="ctrl-btn" id="btnNextStep" title="Volgende stap">Volgende &rarr;</button>
+                  <button type="button" class="ctrl-btn" id="btnSpeak" title="Lees deze stap voor (Nederlands)">&#128266; Lees voor</button>
+                </div>
+
+                <div class="state-switch" id="simConditionSwitch" title="Vergelijk genoeg vs. tekort in het lichaam">
+                  <button type="button" class="active-ok" data-cond="ok">Genoeg</button>
+                  <button type="button" data-cond="low">Tekort</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sim-bottom-row">
+            <div class="sim-info-card">
+              <strong>Samenwerking (kettingreactie)</strong>
+              <span id="simSynergyText"></span>
+            </div>
+            <div class="sim-info-card">
+              <strong>Top 3 bronnen (per portie)</strong>
+              <span id="simTopSources"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       COMPACTE INKLAPBARE STROOK: 3 MAATSTAF-REGELS + TEST DAGMENU
+  ======================================================================== -->
+  <section class="container strip-section">
+    <div class="strip-shell collapsed" id="primerShell">
+      <div class="strip-bar" id="primerBar">
+        <div class="sim-topbar-left">
+          <span class="section-pill" style="background:#52525B;">Extra · 15 sec</span>
+          <strong style="font-size:13.5px;">Waarom de volgorde per maatstaf verandert</strong>
+          <span style="font-size:12.5px; color:var(--ink-faint);">Peterselie vs. Paprika (100g vs. portie) · Spinazie K1 vs. Natto K2 · Water vs. Vet</span>
+        </div>
+        <button class="strip-toggle" id="primerToggleBtn" type="button">Uitklappen +</button>
+      </div>
+      <div class="strip-body">
+        <div class="primer-grid">
+          <div class="primer-card">
+            <div class="primer-card-head">
+              <div>
+                <div class="primer-term">1. Per 100g vs. 1 portie (ADH)</div>
+                <div class="primer-plain">Waarom "per 100g" je kan foppen</div>
+              </div>
+              <div class="mini-switch" id="demo1Switch">
+                <button type="button" class="active" data-mode="100g">Per 100g</button>
+                <button type="button" data-mode="portie">1 portie</button>
+              </div>
+            </div>
+            <div class="primer-svg-box">
+              <svg viewBox="0 0 320 112" xmlns="http://www.w3.org/2000/svg">
+                <line id="d1AdhLine" x1="168" y1="12" x2="168" y2="96" stroke="#EA580C" stroke-width="1.4" stroke-dasharray="4 3" opacity="0" />
+                <text id="d1AdhTxt" x="172" y="21" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600" fill="#EA580C" opacity="0">100% dagdoel (ADH)</text>
+                <text x="8" y="39" font-family="DM Sans, sans-serif" font-size="11.5" font-weight="700" fill="#18181B">Rode paprika</text>
+                <text id="d1PapSub" x="8" y="52" font-family="DM Sans, sans-serif" font-size="9.5" fill="#71717A">100 gram</text>
+                <rect x="108" y="26" width="196" height="24" rx="6" fill="#EFECE5" />
+                <rect id="d1PapBar" x="108" y="26" width="166" height="24" rx="6" fill="#EA580C" />
+                <text id="d1PapVal" x="298" y="42" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#18181B">150 mg</text>
+                <text x="8" y="79" font-family="DM Sans, sans-serif" font-size="11.5" font-weight="700" fill="#18181B">Peterselie</text>
+                <text id="d1PetSub" x="8" y="92" font-family="DM Sans, sans-serif" font-size="9.5" fill="#71717A">100 gram</text>
+                <rect x="108" y="66" width="196" height="24" rx="6" fill="#EFECE5" />
+                <rect id="d1PetBar" x="108" y="66" width="147" height="24" rx="6" fill="#FB923C" />
+                <text id="d1PetVal" x="298" y="82" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#18181B">133 mg</text>
+              </svg>
+            </div>
+            <p class="primer-caption" id="d1Caption"><strong>Per 100g</strong> lijken peterselie en paprika bijna gelijk. Klik op <strong>1 portie</strong>: niemand eet 100g peterselie!</p>
+          </div>
+
+          <div class="primer-card">
+            <div class="primer-card-head">
+              <div>
+                <div class="primer-term">2. Biobeschikbaarheid</div>
+                <div class="primer-plain">Wat erin zit &ne; wat je lichaam opneemt</div>
+              </div>
+              <div class="mini-switch" id="demo2Switch">
+                <button type="button" class="active" data-mode="k1">Spinazie (K1)</button>
+                <button type="button" data-mode="k2">Natto (K2)</button>
+              </div>
+            </div>
+            <div class="primer-svg-box">
+              <svg viewBox="0 0 320 112" xmlns="http://www.w3.org/2000/svg">
+                <text x="10" y="20" font-family="JetBrains Mono, monospace" font-size="9" font-weight="600" fill="#71717A">IN JE ETEN (100%)</text>
+                <rect x="10" y="27" width="84" height="58" rx="8" fill="#DCFCE7" stroke="#86EFAC" stroke-width="1.2" />
+                <text id="d2InLabel" x="52" y="54" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="11.5" font-weight="700" fill="#14532D">Spinazie</text>
+                <text id="d2InSub" x="52" y="69" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#15803D">Vitamine K1</text>
+                <line x1="100" y1="56" x2="128" y2="56" stroke="#A1A1AA" stroke-width="1.6" />
+                <polygon points="126,52 133,56 126,60" fill="#A1A1AA" />
+                <rect x="137" y="18" width="24" height="76" rx="6" fill="#EFECE5" stroke="#A1A1AA" stroke-width="1.2" stroke-dasharray="3 2" />
+                <text x="149" y="59" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="600" fill="#52525B" transform="rotate(-90 149 59)">OPNAME</text>
+                <line x1="165" y1="56" x2="192" y2="56" stroke="#15803D" stroke-width="1.8" />
+                <polygon points="190,52 197,56 190,60" fill="#15803D" />
+                <text x="204" y="20" font-family="JetBrains Mono, monospace" font-size="9" font-weight="600" fill="#15803D">ECHT OPGENOMEN</text>
+                <rect x="204" y="27" width="104" height="58" rx="8" fill="#F4F4F5" stroke="#D4D4D8" stroke-width="1.2" />
+                <rect id="d2OutBar" x="206" y="71" width="100" height="12" rx="5" fill="#15803D" />
+                <text id="d2OutPct" x="256" y="54" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#18181B">~20%</text>
+                <text id="d2OutNote" x="256" y="99" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="9" fill="#71717A">Bandbreedte (hoger met vet)</text>
+              </svg>
+            </div>
+            <p class="primer-caption" id="d2Caption">K1 zit opgesloten in taaie bladcellen (~10–25% opname). <strong>K2</strong> zit al los in vet en gaat veel makkelijker door de darmwand.</p>
+          </div>
+
+          <div class="primer-card">
+            <div class="primer-card-head">
+              <div>
+                <div class="primer-term">3. Water- vs. Vetoplosbaar</div>
+                <div class="primer-plain">Suiker in water vs. olie-taxi</div>
+              </div>
+            </div>
+            <div class="primer-svg-box">
+              <svg viewBox="0 0 320 112" xmlns="http://www.w3.org/2000/svg">
+                <rect x="14" y="22" width="122" height="66" rx="10" fill="#E0F2FE" stroke="#38BDF8" stroke-width="1.4" />
+                <rect x="16" y="46" width="118" height="40" rx="8" fill="#0284C7" opacity="0.22" />
+                <path d="M 136 42 L 150 42 L 150 56" fill="none" stroke="#0284C7" stroke-width="2.5" stroke-linecap="round" />
+                <circle cx="150" cy="65" r="2.6" fill="#0284C7" />
+                <circle cx="150" cy="74" r="2" fill="#38BDF8" />
+                <text x="75" y="15" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#0369A1">WATER (B &amp; C)</text>
+                <text x="75" y="54" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="10.5" font-weight="700" fill="#0C4A6E">Teveel spoelt uit</text>
+                <text x="75" y="69" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="9.5" fill="#075985">Elke dag bijvullen</text>
+                <rect x="176" y="22" width="130" height="66" rx="10" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.4" />
+                <rect x="178" y="50" width="126" height="36" rx="8" fill="#D97706" opacity="0.26" />
+                <line x1="180" y1="34" x2="302" y2="34" stroke="#B91C1C" stroke-width="1.3" stroke-dasharray="3 2" />
+                <text x="299" y="31" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="700" fill="#B91C1C">BOVENGRENS (UL)</text>
+                <text x="241" y="15" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#92400E">VET (A, D, E, K)</text>
+                <text x="241" y="59" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="10.5" font-weight="700" fill="#78350F">Vet = de taxi</text>
+                <text x="241" y="73" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="9.5" fill="#92400E">Slaat op in lever/vet</text>
+              </svg>
+            </div>
+            <p class="primer-caption"><strong>Wateroplosbaar</strong> zwemt zo je bloed in en plas je uit. <strong>Vetoplosbaar</strong> heeft vet nodig als transportbolletje en bouwt voorraad op.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEST DAGMENU -->
+  <section class="container strip-section">
+    <div class="strip-shell collapsed" id="mealShell">
+      <div class="strip-bar" id="mealBar">
+        <div class="sim-topbar-left">
+          <span class="section-pill" style="background:#15803D;">Zelf ervaren</span>
+          <strong style="font-size:13.5px;">Test een dagmenu op alle 13 bakken</strong>
+          <span style="font-size:12.5px; color:var(--ink-faint);" id="mealBarSummary">Klik aan wat je eet en zie live welke bakken vol raken (incl. effect van olijfolie)</span>
+        </div>
+        <button class="strip-toggle" id="mealToggleBtn" type="button">Openen +</button>
+      </div>
+      <div class="strip-body meal-body">
+        <div class="meal-chips" id="mealChips"></div>
+        <div class="meal-feedback" id="mealFeedback">
+          <span>Kies 1 of meer producten hierboven om een live <strong>% dagdoel-balk</strong> boven elke vitamine-bak te zien.</span>
+          <button class="btn" id="btnClearMeal" type="button" style="padding:5px 11px; font-size:12px;">Leeg bord</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTROLS BAR VOOR DE 13 BAKKEN -->
+  <section class="container controls-wrap" id="bakken">
+    <div class="controls-panel">
+      <div class="controls-row">
+        <div class="control-group">
+          <span class="control-label">Maatstaf</span>
+          <div class="seg-control" id="metricControl" role="tablist" aria-label="Sorteermaatstaf">
+            <button class="seg-btn active" data-metric="per100g" role="tab" aria-selected="true">
+              <span>1. Per 100g / 100ml</span>
+              <span class="btn-sub">pure concentratie</span>
+            </button>
+            <button class="seg-btn" data-metric="adhPortion" role="tab" aria-selected="false">
+              <span>2. % ADH per portie</span>
+              <span class="btn-sub">echte portie vs. dagdoel</span>
+            </button>
+            <button class="seg-btn" data-metric="bioEffective" role="tab" aria-selected="false">
+              <span>3. Biobeschikbaarheid</span>
+              <span class="btn-sub">wat je lijf echt opneemt</span>
+            </button>
+            <button class="seg-btn" data-metric="per100kcal" role="tab" aria-selected="false">
+              <span>4. Per 100 kcal</span>
+              <span class="btn-sub">calorie-efficiëntie</span>
+            </button>
+          </div>
+        </div>
+        <div class="control-group">
+          <input type="search" id="searchInput" class="search-input" placeholder="Zoek vitamine, doel, voedsel of drank..." aria-label="Zoek" />
+          <button class="btn" id="btnReset" type="button" style="padding:7px 12px; font-size:12px;">Reset</button>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <div class="control-group">
+          <span class="control-label">Doel</span>
+          <div class="seg-control" id="goalControl">
+            <button class="seg-btn inline-btn active" data-goal="all">Alle (13)</button>
+            <button class="seg-btn inline-btn" data-goal="energie">⚡ Energie</button>
+            <button class="seg-btn inline-btn" data-goal="weerstand">🛡️ Weerstand</button>
+            <button class="seg-btn inline-btn" data-goal="botten">🦴 Botten &amp; spieren</button>
+            <button class="seg-btn inline-btn" data-goal="huid">✨ Huid, haar &amp; ogen</button>
+            <button class="seg-btn inline-btn" data-goal="zenuwen">🧠 Zenuwen &amp; bloed</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <span class="control-label">Filter</span>
+          <div class="seg-control" id="solubilityControl">
+            <button class="seg-btn inline-btn active" data-sol="all">Water &amp; Vet</button>
+            <button class="seg-btn inline-btn" data-sol="fat">Vetoplosbaar</button>
+            <button class="seg-btn inline-btn" data-sol="water">Wateroplosbaar</button>
+          </div>
+          <div class="seg-control" id="dietControl">
+            <button class="seg-btn inline-btn active" data-diet="all">Alles</button>
+            <button class="seg-btn inline-btn" data-diet="vegan">Plantaardig</button>
+            <button class="seg-btn inline-btn" data-diet="drink">Drank</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="metric-explainer">
+        <div id="metricDescription"></div>
+        <div class="legend-inline">
+          <span class="legend-item"><span class="grad-swatch"></span> Hoog &rarr; Laag</span>
+          <span class="legend-item">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="#0284C7"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+            Drank
+          </span>
+          <span class="legend-item" id="bioLegendItem" style="display:none;">
+            <span style="display:inline-flex; align-items:center; width:30px; height:9px; border-radius:4px; background:rgba(24,24,27,0.14); overflow:hidden;">
+              <span style="width:55%; height:100%; background:#18181B;"></span>
+            </span>
+            Vol = opgenomen · Licht = verlies
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13 VITAMINE-BAKKEN -->
+  <main class="container grid-wrap">
+    <div class="vitamins-grid" id="vitaminsGrid"></div>
+  </main>
+
+  <!-- BRONNEN & METHODOLOGIE -->
+  <section class="container sources-section" id="bronnen" aria-label="Bronnen en methodologie">
+    <div class="sources-panel">
+      <div class="sources-header">
+        <div>
+          <h2>Bronnen &amp; Methodologie — Volg de rode draad</h2>
+          <p>
+            Elke vereenvoudiging heeft grenzen. Hieronder zie je hoe de maatstaven worden berekend, waar de nuances zitten,
+            en via welke <strong>onafhankelijke, niet-commerciële bronnen</strong> je zelf verder kunt lezen.
+          </p>
+        </div>
+        <span class="eyebrow" style="margin-bottom:0;">Klik op een bak voor bronlinks per vitamine</span>
+      </div>
+
+      <div class="method-grid">
+        <div class="method-box">
+          <h3>Hoe worden de 4 maatstaven berekend?</h3>
+          <p>
+            <strong>Per 100g/ml:</strong> richtwaarde uit voedingsdatabases.
+            <strong>% ADH per portie:</strong> <code>(waarde × portie / 100) ÷ dagdoel</code>.
+            <strong>Biobeschikbaarheid:</strong> <code>% ADH × opnamefactor</code>.
+            <strong>Per 100 kcal:</strong> <code>(waarde ÷ kcal) × 100</code>.
+          </p>
+        </div>
+        <div class="method-box">
+          <h3>Nuance: biobeschikbaarheid is een bandbreedte</h3>
+          <p>
+            Opnamepercentages (zoals ~10–25% voor K1 in spinazie of ~40–65% voor bètacaroteen) zijn <strong>indicatieve bandbreedtes</strong>.
+            In werkelijkheid hangt opname sterk af van bereiding (rauw vs. gekookt), vet in de maaltijd en je eigen darmflora.
+          </p>
+        </div>
+        <div class="method-box">
+          <h3>ADH vs. AI en de Bovengrens (UL)</h3>
+          <p>
+            <strong>ADH</strong> dekt de behoefte van ~97,5% van gezonde volwassenen. Waar minder harde data is gebruikt de Gezondheidsraad een <strong>AI</strong> (Adequate Inname, bijv. B5, B8, K).
+            <strong>UL</strong> is de aanvaardbare bovengrens bij langdurige inname (vooral relevant bij vitamine A, D en B6-supplementen).
+          </p>
+        </div>
+      </div>
+
+      <div class="sources-grid">
+        <a class="source-card" href="https://nevo-online.rivm.nl/" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="source-top"><span class="source-name">RIVM — NEVO-online</span><span class="source-tag">NL · Overheid</span></div>
+            <p class="source-desc">Het officiële Nederlands Voedingsstoffenbestand: primaire bron voor vitamine- en energiegehaltes per 100g in Nederland.</p>
+          </div>
+          <span class="source-url">nevo-online.rivm.nl &nearr;</span>
+        </a>
+        <a class="source-card" href="https://www.voedingscentrum.nl/encyclopedie/vitamines.aspx" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="source-top"><span class="source-name">Voedingscentrum</span><span class="source-tag">NL · Onafhankelijk</span></div>
+            <p class="source-desc">Toegankelijke Nederlandse uitleg per vitamine, gebaseerd op adviezen van de Gezondheidsraad.</p>
+          </div>
+          <span class="source-url">voedingscentrum.nl/encyclopedie/vitamines &nearr;</span>
+        </a>
+        <a class="source-card" href="https://www.gezondheidsraad.nl/onderwerpen/voeding" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="source-top"><span class="source-name">Gezondheidsraad</span><span class="source-tag">NL · Wetenschap</span></div>
+            <p class="source-desc">Onafhankelijk wetenschappelijk adviesorgaan dat de Nederlandse voedingsnormen (ADH, AI en bovengrenzen) vaststelt.</p>
+          </div>
+          <span class="source-url">gezondheidsraad.nl/onderwerpen/voeding &nearr;</span>
+        </a>
+        <a class="source-card" href="https://www.efsa.europa.eu/en/topics/topic/dietary-reference-values" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="source-top"><span class="source-name">EFSA (Europese Autoriteit)</span><span class="source-tag">EU · Referentie</span></div>
+            <p class="source-desc">Europese wetenschappelijke evaluaties van referentiewaarden (DRV) en veilige bovengrenzen (UL).</p>
+          </div>
+          <span class="source-url">efsa.europa.eu · Dietary Reference Values &nearr;</span>
+        </a>
+        <a class="source-card" href="https://ods.od.nih.gov/factsheets/list-vitaminsminerals/" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="source-top"><span class="source-name">NIH Office of Dietary Supplements</span><span class="source-tag">VS · Wetenschap</span></div>
+            <p class="source-desc">Uitgebreide, onafhankelijke factsheets per vitamine over werking, biobeschikbaarheid en interacties.</p>
+          </div>
+          <span class="source-url">ods.od.nih.gov/factsheets &nearr;</span>
+        </a>
+        <a class="source-card" href="https://fdc.nal.usda.gov/" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="source-top"><span class="source-name">USDA FoodData Central</span><span class="source-tag">VS · Database</span></div>
+            <p class="source-desc">Internationale open laboratoriumdatabase voor aanvullende voedingswaarden (zoals natto en UV-champignons).</p>
+          </div>
+          <span class="source-url">fdc.nal.usda.gov &nearr;</span>
+        </a>
+      </div>
+
+      <p class="disclaimer-line">
+        Let op: educatief overzicht op basis van richtwaarden voor gezonde volwassenen (18–50 jaar). Behoeften verschillen bij zwangerschap, leeftijd of medicijngebruik; raadpleeg bij twijfel een arts of diëtist.
+      </p>
+    </div>
+  </section>
+
+  <!-- FOOTER MET VERSIE & LOGBOEK -->
+  <footer class="container site-footer" aria-label="Versie en logboek">
+    <div class="site-footer-inner">
+      <div class="footer-meta">
+        <span class="footer-version-pill" id="footerVersionLabel">v1.1</span>
+        <span>Laatst bijgewerkt: <strong id="footerUpdatedDate">11 dec 2026</strong> · vitamientjes.ritchiebongers.nl</span>
+      </div>
+      <div class="footer-links">
+        <button class="footer-link-btn" id="btnFooterChangelog" type="button">Bekijk logboek</button>
+        <a class="footer-link-btn" href="https://github.com/GITBuurtvader/vitamines" target="_blank" rel="noopener noreferrer">GitHub &nearr;</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- LOGBOEK MODAL -->
+  <div class="modal-backdrop" id="changelogBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="changelogTitle">
+      <div class="modal-header">
+        <div>
+          <h2 class="vit-title" id="changelogTitle" style="font-size: 22px;">Logboek &amp; Versies</h2>
+          <div class="vit-goal-line" style="margin-top: 3px;">Overzicht van alle updates en verbeteringen voor testen op mobiel &amp; desktop</div>
+        </div>
+        <button class="modal-close" id="changelogClose" aria-label="Sluiten">&times;</button>
+      </div>
+      <div class="changelog-list" id="changelogList"></div>
+    </div>
+  </div>
+
+  <!-- Tooltip & Modal -->
+  <div class="tooltip" id="tooltip" role="tooltip"></div>
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <div class="vit-heading">
+          <div class="vit-badge" id="modalBadge">A</div>
+          <div>
+            <h2 class="vit-title" id="modalTitle" style="font-size: 23px;">Vitamine A</h2>
+            <div class="vit-goal-line" id="modalGoal"></div>
+            <div class="vit-chem" id="modalChem"></div>
+          </div>
+        </div>
+        <button class="modal-close" id="modalClose" aria-label="Sluiten">&times;</button>
+      </div>
+      <div class="modal-meta" id="modalMeta"></div>
+      <div style="overflow-x: auto;"><table class="detail-table" id="modalTable"></table></div>
+      <div class="modal-sources" id="modalSources"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATA: 13 Vitamines + Lichaam-Simulator (4-staps uitleg + alledaagse voorbeelden)
+    // =========================================================================
+    const METRICS = {
+      per100g: {
+        label: 'Per 100g / 100ml',
+        desc: '<strong>Concentratie per 100g / 100ml:</strong> Pure dichtheid van de werkzame stof. Handig om te zien welke producten het meest geconcentreerd zijn.'
+      },
+      adhPortion: {
+        label: '% ADH per portie',
+        desc: '<strong>% Dagdoel (ADH/AI) per echte portie:</strong> Hoeveel procent van je dagelijkse behoefte één normale portie levert.'
+      },
+      bioEffective: {
+        label: 'Biobeschikbaarheid (eff.)',
+        desc: '<strong>Effectieve opname (% dagdoel × indicatieve opnamefactor):</strong> De <em>volle balk</em> toont wat je lichaam gemiddeld opneemt; het <em>lichte deel</em> is het geschatte verlies.'
+      },
+      per100kcal: {
+        label: 'Per 100 kcal',
+        desc: '<strong>Nutriëntendichtheid (per 100 kcal):</strong> Hoeveel werkzame stof je krijgt per 100 kilocalorieën (calorie-efficiëntie).'
+      }
+    };
+
+    const VITAMINS = [
+      {
+        id: 'A', code: 'A', name: 'Vitamine A',
+        goalShort: 'Ogen, huid & weerstand', goals: ['weerstand', 'huid'],
+        chem: 'Retinol & Bètacaroteen (RAE)',
+        solubility: 'fat', adh: 800, normType: 'ADH', unit: 'µg',
+        ul: '3.000 µg retinol/dag', ulNum: 3000,
+        vcSlug: 'vitamine-a.aspx', nihSlug: 'VitaminA-HealthProfessional/',
+        color: '#D95D24',
+        metaphor: 'Nachtkijker-sensor voor je ogen + onderhoudsploeg voor je huid & slijmvliezen',
+        organs: ['eyes', 'skin', 'immune', 'liver'],
+        synergy: 'Heeft vet nodig als taxi in de darm. Zink helpt om vitamine A uit de lever te vervoeren.',
+        simSteps: [
+          {
+            text: 'Vitamine A is geen brandstof, maar een kleine, olie-achtige sleutelvorm. Hij komt binnen als kant-en-klare sleutel (retinol in ei/lever) of als "bouwpakket" (bètacaroteen in wortel en zoete aardappel).',
+            example: '<strong>Voorbeeld:</strong> Vergelijk retinol met een kant-en-klare huissleutel, en bètacaroteen met een sleutel-mal die je darm eerst nog in tweeën moet knippen.'
+          },
+          {
+            text: 'In je maag en darm wordt vitamine A losgemaakt uit het eten. Omdat hij op olie lijkt, mengt hij niet met water: een druppeltje vet vormt een soort "taxi-bolletje" (micel) dat hem door de darmwand meeneemt.',
+            example: '<strong>Voorbeeld:</strong> Eet je rauwe wortel zonder vet, dan glijdt veel caroteen door. Met een lepel olijfolie of humus staat de vet-taxi direct klaar.'
+          },
+          {
+            text: 'Via het bloed reist vitamine A eerst naar je lever — dat is je centrale magazijn. Daar wordt voorraad opgeslagen voor later, en op aanvraag uitgedeeld aan je ogen, huid en afweercellen.',
+            example: '<strong>Let op:</strong> Omdat de lever voorraad stapelt, kun je van dierlijk retinol (lever/levertraan) te veel krijgen (bovengrens 3.000 µg). Van wortels niet!'
+          },
+          {
+            ok: 'In je oog klikt vitamine A vast in een lichtsensor (rodopsine) zodat je in het schemer kunt zien. Op je huid en in je longen houdt hij de beschermlaag heel zodat bacteriën buiten blijven.',
+            low: 'Bij een tekort valt als eerste je "nachtkijker" uit (nachtblindheid), en wordt de beschermlaag van je huid en slijmvliezen droger en kwetsbaarder voor infecties.',
+            example: '<strong>Alledaags beeld:</strong> Een slecht afgestelde camera in het donker + een muur met kleine scheurtjes waar tocht doorheen komt.'
+          }
+        ],
+        role: 'Zicht in het donker, gezonde huid, slijmvliezen en immuunsysteem.',
+        tip: 'Bètacaroteen (wortel, spinazie) wordt beter opgenomen met een beetje vet en kan niet overdoseren. Dierlijk retinol (lever, levertraan) wél: let op de bovengrens van 3.000 µg/dag.',
+        items: [
+          { name: 'Levertraan', per100: 30000, portion: 5, portionLabel: '5 ml (1 tl)', bio: 0.95, bioRange: '85–95%', kcal: 900, drink: true, vegan: false, note: 'Pure retinol · let op bovengrens' },
+          { name: 'Runderlever', per100: 7700, portion: 75, portionLabel: '75 g', bio: 0.95, bioRange: '85–95%', kcal: 135, drink: false, vegan: false, note: 'Direct opneembare retinol (>UL per portie)' },
+          { name: 'Zoete aardappel', per100: 960, portion: 150, portionLabel: '150 g', bio: 0.55, bioRange: '40–65%', kcal: 86, drink: false, vegan: true, note: 'Bètacaroteen · beter met olie' },
+          { name: 'Wortelsap', per100: 950, portion: 200, portionLabel: '200 ml (1 glas)', bio: 0.65, bioRange: '50–75%', kcal: 40, drink: true, vegan: true, note: 'Fijngemalen caroteen beter opneembaar' },
+          { name: 'Spinazie (gekookt)', per100: 525, portion: 150, portionLabel: '150 g', bio: 0.50, bioRange: '35–60%', kcal: 23, drink: false, vegan: true, note: 'Zeer hoge calorie-efficiëntie' },
+          { name: 'Ei (gekookt)', per100: 160, portion: 50, portionLabel: '50 g (1 ei)', bio: 0.90, bioRange: '80–95%', kcal: 143, drink: false, vegan: false, note: 'Retinol in het vet van de dooier' }
+        ]
+      },
+      {
+        id: 'B1', code: 'B1', name: 'Vitamine B1',
+        goalShort: 'Energie & hartspier', goals: ['energie', 'zenuwen'],
+        chem: 'Thiamine',
+        solubility: 'water', adh: 1.1, normType: 'ADH', unit: 'mg',
+        ul: 'Geen bovengrens vastgesteld', ulNum: null,
+        vcSlug: 'vitamine-b1.aspx', nihSlug: 'Thiamin-HealthProfessional/',
+        color: '#2B6CB0',
+        metaphor: 'De bougie die koolhydraten (suiker) ontsteekt tot bruikbare energie',
+        organs: ['brain', 'vessels', 'muscles', 'kidneys'],
+        synergy: 'Werkt als team met B2, B3, B5 en magnesium in je energiecentrale (celstofwisseling).',
+        simSteps: [
+          {
+            text: 'Vitamine B1 is een wateroplosbaar hulp-onderdeeltje (co-enzym). Zonder deze specifieke vorm kan je lichaam de suikers uit brood, pasta of fruit niet omzetten in bruikbare energie.',
+            example: '<strong>Voorbeeld:</strong> Koolhydraten zijn de benzine in je tank, maar B1 is de bougie die de vonk geeft.'
+          },
+          {
+            text: 'Omdat B1 zich gedraagt als suiker in water, lost hij in je maag en darm direct op in het vocht. Er is geen vet nodig: hij stapt zo via de darmwand je bloed in.',
+            example: '<strong>Let op in de keuken:</strong> Omdat B1 zo graag in water oplost, lekt hij bij lang koken ook makkelijk je kookwater in.'
+          },
+          {
+            text: 'Via het bloed gaat B1 razendsnel naar de grootverbruikers van energie: je hersenen, je zenuwbanen en je hartspier. Wat je niet direct gebruikt, spoelt via je nieren weg.',
+            example: '<strong>Patroon:</strong> Omdat je bijna geen voorraad opslaat, heb je wateroplosbare vitamines zoals B1 elke dag opnieuw nodig.'
+          },
+          {
+            ok: 'In elke cel klikt B1 vast op het enzym dat glucose verwerkt. Je hart klopt krachtig, je spieren hebben stroom en je hersenen blijven helder.',
+            low: 'Zonder genoeg B1 blijft de brandstof ongebruikt liggen: je wordt sneller moe, concentratie zakt weg en zenuwprikkels worden trager.',
+            example: '<strong>Alledaags beeld:</strong> Een volle benzinetank maar een haperende bougie — de motor slaat niet lekker aan.'
+          }
+        ],
+        role: 'Zet koolhydraten om in energie; ondersteunt hartspier en zenuwstelsel.',
+        tip: 'Wateroplosbaar en hittegevoelig: kook groenten kort in weinig water zodat B1 niet wegspoelt in het kookvocht.',
+        items: [
+          { name: 'Edelgistvlokken', per100: 9.6, portion: 10, portionLabel: '10 g (2 el)', bio: 0.85, bioRange: '75–90%', kcal: 325, drink: false, vegan: true, note: 'Plantaardige B-complex topper' },
+          { name: 'Zonnebloempitten', per100: 1.48, portion: 25, portionLabel: '25 g (handje)', bio: 0.80, bioRange: '70–85%', kcal: 584, drink: false, vegan: true, note: 'Rijk aan thiamine & vitamine E' },
+          { name: 'Varkenshaas', per100: 0.95, portion: 100, portionLabel: '100 g', bio: 0.90, bioRange: '85–95%', kcal: 143, drink: false, vegan: false, note: 'Zeer rijke dierlijke bron' },
+          { name: 'Havermout', per100: 0.55, portion: 50, portionLabel: '50 g (droog)', bio: 0.80, bioRange: '70–85%', kcal: 379, drink: false, vegan: true, note: 'Volkoren basisbron' },
+          { name: 'Zwarte bonen', per100: 0.24, portion: 130, portionLabel: '130 g (gekookt)', bio: 0.75, bioRange: '65–80%', kcal: 132, drink: false, vegan: true, note: 'Peulvruchten leveren stabiele B1' },
+          { name: 'Sinaasappelsap', per100: 0.09, portion: 200, portionLabel: '200 ml (1 glas)', bio: 0.85, bioRange: '80–90%', kcal: 45, drink: true, vegan: true, note: 'Lichte vloeibare aanvulling' }
+        ]
+      },
+      {
+        id: 'B2', code: 'B2', name: 'Vitamine B2',
+        goalShort: 'Energie & huid/slijmvliezen', goals: ['energie', 'huid'],
+        chem: 'Riboflavine',
+        solubility: 'water', adh: 1.6, normType: 'ADH', unit: 'mg',
+        ul: 'Geen bovengrens vastgesteld', ulNum: null,
+        vcSlug: 'vitamine-b2.aspx', nihSlug: 'Riboflavin-HealthProfessional/',
+        color: '#4F46E5',
+        metaphor: 'Oplaadbare mini-batterij die energie doorgeeft in al je cellen',
+        organs: ['skin', 'eyes', 'muscles', 'kidneys'],
+        synergy: 'Helpt om vitamine B6 en B11 (foliumzuur) in hun actieve vorm om te zetten.',
+        simSteps: [
+          {
+            text: 'Vitamine B2 (riboflavine) is een felgeel, wateroplosbaar molecuul. Het werkt als een soort mini-stroomdrager die elektronen oppakt en doorgeeft bij het maken van cel-energie.',
+            example: '<strong>Leuk feitje:</strong> Neem je ooit een B-complex pil? De felgele kleur van je urine daarna komt letterlijk door het overschot aan vitamine B2.'
+          },
+          {
+            text: 'In je dunne darm wordt B2 uit melk, eieren of amandelen losgeweekt. Omdat hij wateroplosbaar is, wordt hij direct opgenomen in de bloedbaan zonder dat je vet nodig hebt.',
+            example: '<strong>Voorbeeld:</strong> Melk zit in ondoorzichtige pakken omdat zonlicht de vorm van B2 kapotmaakt.'
+          },
+          {
+            text: 'Via het bloed verspreidt B2 zich naar je spieren, huid en ogen. Alles wat je lichaam nu niet nodig heeft, wordt netjes via je nieren afgevoerd.',
+            example: '<strong>Patroon:</strong> Net als bij B1 geldt: geen groot magazijn, dus dagelijks een beetje via gewone voeding (zuivel, noten, champignons).'
+          },
+          {
+            ok: 'In je cellen draait de energieproductie soepel en blijven je huid, lippen en ogen goed hersteld tegen dagelijkse slijtage.',
+            low: 'Bij een tekort merk je het vaak eerst op plekken waar cellen snel vernieuwen: kloofjes bij je mondhoeken, droge huid of vermoeidheid.',
+            example: '<strong>Alledaags beeld:</strong> Een fabriek met te weinig transportkarretjes — onderdelen stapelen op en onderhoud loopt achter.'
+          }
+        ],
+        role: 'Energiestofwisseling, bescherming van cellen en gezonde huid/ogen.',
+        tip: 'Gevoelig voor zonlicht (niet voor hitte): bewaar melk en zuivel bij voorkeur in het donker/koelkast.',
+        items: [
+          { name: 'Runderlever', per100: 2.76, portion: 75, portionLabel: '75 g', bio: 0.95, bioRange: '85–95%', kcal: 135, drink: false, vegan: false, note: 'Hoogste natuurlijke bron' },
+          { name: 'Amandelen', per100: 1.14, portion: 25, portionLabel: '25 g (handje)', bio: 0.75, bioRange: '65–80%', kcal: 579, drink: false, vegan: true, note: 'Sterke plantaardige bron' },
+          { name: 'Ei (gekookt)', per100: 0.51, portion: 50, portionLabel: '50 g (1 ei)', bio: 0.90, bioRange: '85–95%', kcal: 143, drink: false, vegan: false, note: 'Goed opneembaar' },
+          { name: 'Kastanjechampignons', per100: 0.49, portion: 100, portionLabel: '100 g', bio: 0.80, bioRange: '70–85%', kcal: 22, drink: false, vegan: true, note: 'Zeer hoge calorie-efficiëntie' },
+          { name: 'Halfvolle melk', per100: 0.18, portion: 250, portionLabel: '250 ml (1 glas)', bio: 0.95, bioRange: '85–95%', kcal: 46, drink: true, vegan: false, note: 'Belangrijkste bron in NL dieet' },
+          { name: 'Kefir', per100: 0.17, portion: 200, portionLabel: '200 ml (1 glas)', bio: 0.95, bioRange: '85–95%', kcal: 52, drink: true, vegan: false, note: 'Gefermenteerde zuiveldrank' }
+        ]
+      },
+      {
+        id: 'B3', code: 'B3', name: 'Vitamine B3',
+        goalShort: 'Energie & zenuwstelsel', goals: ['energie', 'zenuwen'],
+        chem: 'Niacine',
+        solubility: 'water', adh: 16, normType: 'ADH', unit: 'mg',
+        ul: '900 mg/dag (nicotinamide)', ulNum: 900,
+        vcSlug: 'vitamine-b3.aspx', nihSlug: 'Niacin-HealthProfessional/',
+        color: '#7C3AED',
+        metaphor: 'Stroomkabel (NAD) die energie en DNA-reparatie in elke cel aandrijft',
+        organs: ['brain', 'muscles', 'skin', 'kidneys'],
+        synergy: 'Je lichaam kan B3 ook zelf bouwen uit eiwitten (het aminozuur tryptofaan), met hulp van B2 en B6.',
+        simSteps: [
+          {
+            text: 'Vitamine B3 (niacine) is de bouwsteen voor NAD — een van de belangrijkste "stroomdragers" in je hele lichaam. Meer dan 400 celprocessen hebben deze vorm nodig.',
+            example: '<strong>Voorbeeld:</strong> Zie NAD als de oplaadbare powerbank die elke cel gebruikt om energie te maken en kleine DNA-foutjes te repareren.'
+          },
+          {
+            text: 'In je maag en darm lost B3 makkelijk op in water en gaat vrijwel volledig (tot 95% uit kip, vis of koffie) je bloed in.',
+            example: '<strong>Verrassing:</strong> Zelfs 1 kop filterkoffie levert al ruim 10% van je dagelijkse B3 — met bijna nul calorieën.'
+          },
+          {
+            text: 'Het bloed brengt B3 naar al je spieren, hersenen en huid. Overschotten worden via de nieren uitgescheiden.',
+            example: '<strong>Extra zekerheid:</strong> Eet je genoeg eiwitten (zoals kip, ei of peulvruchten), dan maakt je lever zelf ook extra B3 aan.'
+          },
+          {
+            ok: 'Je cellen hebben volop energie, je huid blijft sterk en je zenuwstelsel geeft signalen rustig en betrouwbaar door.',
+            low: 'Bij een langdurig tekort (zeldzaam in Nederland) lopen energieproductie, huidherstel en concentratie terug.',
+            example: '<strong>Alledaags beeld:</strong> Een smartphone op 5% batterij die overal functies begint terug te schroeven.'
+          }
+        ],
+        role: 'Energieproductie in cellen, DNA-herstel en werking van het zenuwstelsel.',
+        tip: 'Je lichaam maakt B3 ook zelf aan uit het aminozuur tryptofaan in eiwitrijke voeding (kip, vis, zuivel).',
+        items: [
+          { name: 'Pinda\'s (geroosterd)', per100: 14.4, portion: 30, portionLabel: '30 g', bio: 0.75, bioRange: '65–80%', kcal: 585, drink: false, vegan: true, note: 'Hoge concentratie per 100g' },
+          { name: 'Kipfilet (gegrild)', per100: 13.7, portion: 120, portionLabel: '120 g', bio: 0.95, bioRange: '85–95%', kcal: 165, drink: false, vegan: false, note: 'Ruim 100% ADH per portie' },
+          { name: 'Tonijn', per100: 13.3, portion: 100, portionLabel: '100 g', bio: 0.95, bioRange: '85–95%', kcal: 130, drink: false, vegan: false, note: 'Zeer efficiënte eiwit- & B3-bron' },
+          { name: 'Zalm (gebakken)', per100: 8.0, portion: 120, portionLabel: '120 g', bio: 0.95, bioRange: '85–95%', kcal: 206, drink: false, vegan: false, note: 'Rijk aan B3 & omega-3' },
+          { name: 'Portobello', per100: 4.5, portion: 100, portionLabel: '100 g', bio: 0.80, bioRange: '70–85%', kcal: 22, drink: false, vegan: true, note: 'Caloriearme B3-bron' },
+          { name: 'Filterkoffie', per100: 0.7, portion: 250, portionLabel: '250 ml (1 mok)', bio: 0.90, bioRange: '80–95%', kcal: 2, drink: true, vegan: true, note: 'Verrassende winnaar per 100 kcal!' }
+        ]
+      },
+      {
+        id: 'B5', code: 'B5', name: 'Vitamine B5',
+        goalShort: 'Energie & stresshormonen', goals: ['energie'],
+        chem: 'Pantotheenzuur',
+        solubility: 'water', adh: 5, normType: 'AI', unit: 'mg',
+        ul: 'Geen bovengrens vastgesteld', ulNum: null,
+        vcSlug: 'vitamine-b5.aspx', nihSlug: 'PantothenicAcid-HealthProfessional/',
+        color: '#9333EA',
+        metaphor: 'Universele koppelingshaak die vetten & koolhydraten de energiemotor in trekt',
+        organs: ['muscles', 'brain', 'liver', 'kidneys'],
+        synergy: 'Onmisbaar om vetzuren af te breken en hormonen (zoals cortisol) aan te maken.',
+        simSteps: [
+          {
+            text: 'Vitamine B5 heet pantotheenzuur — van het Griekse "pantos" (overal), omdat het in bijna elk natuurlijk voedingsmiddel zit. Het vormt de koppelingshaak "Co-enzym A".',
+            example: '<strong>Voorbeeld:</strong> Zonder trekhaak kun je geen aanhanger koppelen. B5 is de trekhaak waarmee je cellen vetten en suikers de verbrandingsmotor in slepen.'
+          },
+          {
+            text: 'In je darm wordt B5 losgeknipt uit voeding (zoals paddenstoelen, avocado, ei of pitten) en lost direct op in het waterige bloed.',
+            example: '<strong>Nuance:</strong> Omdat het bijna overal in zit, komt een tekort bij normaal eten nauwelijks voor — maar sterk bewerkt voedsel verliest veel B5.'
+          },
+          {
+            text: 'Via het bloed gaat B5 naar je lever, spieren en bijnieren (waar stresshormonen worden gemaakt). Overschotten verlaten je lichaam via de nieren.',
+            example: '<strong>Patroon:</strong> Wateroplosbaar = snelle doorstroming, elke dag vers aanvullen.'
+          },
+          {
+            ok: 'Je lichaam schakelt soepel tussen suiker- en vetverbranding en maakt op tijd de juiste hormonen aan als je onder druk staat.',
+            low: 'Bij een zeldzaam ernstig tekort stokt de vet- en energiestofwisseling, met vermoeidheid en tintelingen in voeten.',
+            example: '<strong>Alledaags beeld:</strong> Een distributiecentrum waar de koppelhaken op zijn — goederen staan klaar maar kunnen niet weg.'
+          }
+        ],
+        role: 'Afbraak van eiwitten en vetten, en aanmaak van hormonen.',
+        tip: 'Komt in bijna alle onbewerkte voeding voor ("pantos" = overal). Sterk geraffineerde producten verliezen veel B5.',
+        items: [
+          { name: 'Runderlever', per100: 7.1, portion: 75, portionLabel: '75 g', bio: 0.90, bioRange: '80–95%', kcal: 135, drink: false, vegan: false, note: 'Dekt direct >100% AI' },
+          { name: 'Zonnebloempitten', per100: 7.0, portion: 25, portionLabel: '25 g', bio: 0.75, bioRange: '60–80%', kcal: 584, drink: false, vegan: true, note: 'Plantaardige topper per 100g' },
+          { name: 'Shiitake (gekookt)', per100: 3.6, portion: 100, portionLabel: '100 g', bio: 0.80, bioRange: '65–85%', kcal: 56, drink: false, vegan: true, note: 'Sterke bron per portie én kcal' },
+          { name: 'Avocado', per100: 1.46, portion: 100, portionLabel: '100 g (½ st)', bio: 0.85, bioRange: '70–90%', kcal: 160, drink: false, vegan: true, note: 'Goed opneembare B5' },
+          { name: 'Ei (gekookt)', per100: 1.40, portion: 50, portionLabel: '50 g (1 ei)', bio: 0.90, bioRange: '80–95%', kcal: 143, drink: false, vegan: false, note: 'Vooral in het eigeel' },
+          { name: 'Karnemelk', per100: 0.35, portion: 250, portionLabel: '250 ml (1 glas)', bio: 0.90, bioRange: '80–95%', kcal: 34, drink: true, vegan: false, note: 'Frisse zuiveldrank met B5' }
+        ]
+      },
+      {
+        id: 'B6', code: 'B6', name: 'Vitamine B6',
+        goalShort: 'Zenuwen, bloed & weerstand', goals: ['energie', 'zenuwen', 'weerstand'],
+        chem: 'Pyridoxine',
+        solubility: 'water', adh: 1.5, normType: 'ADH', unit: 'mg',
+        ul: '12 mg/dag (EFSA 2023)', ulNum: 12,
+        vcSlug: 'vitamine-b6.aspx', nihSlug: 'VitaminB6-HealthProfessional/',
+        color: '#C026D3',
+        metaphor: 'De bouwvakker die eiwitten verbouwt tot boodschapperstoffen in je brein',
+        organs: ['brain', 'vessels', 'immune', 'kidneys'],
+        synergy: 'Heeft B2 nodig om actief te worden; werkt samen met B11 en B12 voor gezond bloed.',
+        simSteps: [
+          {
+            text: 'Vitamine B6 is een veelzijdige wateroplosbare sleutel die nodig is om eiwitten om te bouwen tot ruim 100 andere stoffen — waaronder serotonine en dopamine (stemming & focus).',
+            example: '<strong>Voorbeeld:</strong> Eiwitten uit eten zijn Lego-blokjes; B6 is het gereedschap waarmee je ze losklikt en er nieuwe boodschapperstoffen van bouwt.'
+          },
+          {
+            text: 'In je darm wordt B6 uit vis, kip, bananen of kikkererwten opgenomen in het waterige bloed. Dierlijke vormen passen nét iets makkelijker dan plantaardige.',
+            example: '<strong>Let op supplementen:</strong> Uit gewoon eten krijg je nooit te veel B6, maar hooggedoseerde pillen kunnen wél zenuwklachten geven (EFSA bovengrens: 12 mg/dag).'
+          },
+          {
+            text: 'Via het bloed gaat B6 naar je hersenen, je beenmerg (voor rode bloedcellen) en je afweercellen. Overschotten worden via de nieren uitgescheiden.',
+            example: '<strong>Patroon:</strong> Wateroplosbaar, dus dagelijks aanvullen via normale voeding is het veiligst en effectiefst.'
+          },
+          {
+            ok: 'Je maakt vlot boodschapperstoffen aan in je brein, je bloed vervoert goed zuurstof en je afweer reageert scherp.',
+            low: 'Bij een tekort daalt de aanmaak van rode bloedcellen en prikkeloverdracht — dat geeft vermoeidheid, prikkelbaarheid of tintelingen.',
+            example: '<strong>Alledaags beeld:</strong> Genoeg bouwstenen op de bouwplaats, maar te weinig gereedschap om ze in elkaar te zetten.'
+          }
+        ],
+        role: 'Aanmaak rode bloedcellen, neurotransmitters (stemming) en eiwitstofwisseling.',
+        tip: 'Via voeding krijg je niet snel te veel binnen, maar hooggedoseerde B6-supplementen kunnen zenuwklachten geven (EFSA UL: 12 mg/dag).',
+        items: [
+          { name: 'Pistachenoten', per100: 1.12, portion: 30, portionLabel: '30 g', bio: 0.75, bioRange: '65–80%', kcal: 562, drink: false, vegan: true, note: 'Rijkste noot in vitamine B6' },
+          { name: 'Zalm (gebakken)', per100: 0.94, portion: 120, portionLabel: '120 g', bio: 0.90, bioRange: '80–95%', kcal: 206, drink: false, vegan: false, note: 'Hoogste effectieve portiescore' },
+          { name: 'Kipfilet', per100: 0.60, portion: 120, portionLabel: '120 g', bio: 0.90, bioRange: '80–95%', kcal: 165, drink: false, vegan: false, note: 'Goed opneembaar' },
+          { name: 'Kikkererwten', per100: 0.54, portion: 130, portionLabel: '130 g (gekookt)', bio: 0.70, bioRange: '55–75%', kcal: 164, drink: false, vegan: true, note: 'Sterke plantaardige basis' },
+          { name: 'Banaan', per100: 0.37, portion: 120, portionLabel: '120 g (1 st)', bio: 0.80, bioRange: '70–85%', kcal: 89, drink: false, vegan: true, note: 'Bekende snelle B6-bron' },
+          { name: 'Tomatensap', per100: 0.11, portion: 200, portionLabel: '200 ml (1 glas)', bio: 0.80, bioRange: '70–85%', kcal: 17, drink: true, vegan: true, note: 'Zeer calorie-efficiënte drank' }
+        ]
+      },
+      {
+        id: 'B8', code: 'B8', name: 'Vitamine B8',
+        goalShort: 'Haar, huid & energie', goals: ['huid', 'energie'],
+        chem: 'Biotine (int. B7)',
+        solubility: 'water', adh: 40, normType: 'AI', unit: 'µg',
+        ul: 'Geen bovengrens vastgesteld', ulNum: null,
+        vcSlug: 'vitamine-b8.aspx', nihSlug: 'Biotin-HealthProfessional/',
+        color: '#DB2777',
+        metaphor: 'De steigerbouwer voor keratine (haar & nagels) en vetzuur-opbouw',
+        organs: ['skin', 'liver', 'muscles', 'kidneys'],
+        synergy: 'Verhitten van eieren is essentieel: rauw eiwit blokkeert de opname van B8.',
+        simSteps: [
+          {
+            text: 'Vitamine B8 (biotine) is een klein, wateroplosbaar hulp-molecuul dat enzymen helpt bij het opbouwen van vetzuren en eiwitten zoals keratine (de bouwstof van haar en nagels).',
+            example: '<strong>Voorbeeld:</strong> In rauw eiwit zit een stof (avidine) die als een klem om B8 heen gaat zitten. Zodra je het ei kookt of bakt, laat die klem los!'
+          },
+          {
+            text: 'In je dunne darm wordt vrije biotine direct opgenomen in het bloed. Ook je eigen darmbacteriën maken een klein beetje B8 aan.',
+            example: '<strong>Alledaagse bronnen:</strong> Eén gekookt ei levert al 25% van je dagdoel; een handje pinda’s of glas melk vult makkelijk aan.'
+          },
+          {
+            text: 'Het bloed brengt B8 naar je huid, haarzakjes en lever. Wat je niet gebruikt, spoelt via je nieren gewoon weer weg.',
+            example: '<strong>Goed om te weten:</strong> Extra hoge pillen slikken geeft niet automatisch voller haar als je geen tekort hebt — het overschot plas je gewoon uit.'
+          },
+          {
+            ok: 'Je huid vernieuwt rustig, haar en nagels blijven stevig en je vet- en suikerverbranding lopen soepel.',
+            low: 'Bij een zeldzaam tekort ontstaan dunner haar, broze nagels en een schilferige huid rond ogen en mond.',
+            example: '<strong>Alledaags beeld:</strong> Een aannemer die de juiste bindmiddelen mist om de gevel netjes af te werken.'
+          }
+        ],
+        role: 'Gezond haar, huid en vrijmaken van energie uit voeding.',
+        tip: 'Eet eieren altijd verhit: rauw eiwit bevat avidine, dat biotine bindt waardoor je het niet opneemt.',
+        items: [
+          { name: 'Runderlever', per100: 41.0, portion: 75, portionLabel: '75 g', bio: 0.90, bioRange: '80–95%', kcal: 135, drink: false, vegan: false, note: 'Veruit de rijkste bron' },
+          { name: 'Ei (gekookt)', per100: 20.0, portion: 50, portionLabel: '50 g (1 ei)', bio: 0.90, bioRange: '80–95%', kcal: 143, drink: false, vegan: false, note: 'Verhitten maakt biotine vrij' },
+          { name: 'Pinda\'s', per100: 17.5, portion: 30, portionLabel: '30 g', bio: 0.75, bioRange: '60–80%', kcal: 585, drink: false, vegan: true, note: 'Goede plantaardige bron' },
+          { name: 'Zalm', per100: 5.0, portion: 120, portionLabel: '120 g', bio: 0.90, bioRange: '80–95%', kcal: 206, drink: false, vegan: false, note: 'Solide bijdrage per portie' },
+          { name: 'Zoete aardappel', per100: 2.4, portion: 150, portionLabel: '150 g', bio: 0.75, bioRange: '60–80%', kcal: 86, drink: false, vegan: true, note: 'Plantaardige aanvulling' },
+          { name: 'Halfvolle melk', per100: 2.0, portion: 250, portionLabel: '250 ml (1 glas)', bio: 0.90, bioRange: '80–95%', kcal: 46, drink: true, vegan: false, note: 'Goed opneembare drank' }
+        ]
+      },
+      {
+        id: 'B11', code: 'B11', name: 'Vitamine B11',
+        goalShort: 'Bloedaanmaak & celdeling', goals: ['zenuwen', 'weerstand'],
+        chem: 'Foliumzuur / Folaat (int. B9)',
+        solubility: 'water', adh: 300, normType: 'ADH', unit: 'µg',
+        ul: '1.000 µg/dag (synthetisch)', ulNum: 1000,
+        vcSlug: 'foliumzuur.aspx', nihSlug: 'Folate-HealthProfessional/',
+        color: '#0D9488',
+        metaphor: 'De kopieermachine voor DNA wanneer je lichaam nieuwe cellen maakt',
+        organs: ['vessels', 'brain', 'immune', 'liver'],
+        synergy: 'Werkt één-op-één samen met Vitamine B12. Vitamine C beschermt folaat tegen afbraak.',
+        simSteps: [
+          {
+            text: 'Vitamine B11 (folaat) is onmisbaar elke keer dat één cel zich splitst in twee nieuwe cellen — bijvoorbeeld bij het aanmaken van vers bloed of tijdens groei.',
+            example: '<strong>Voorbeeld:</strong> Als een cel zich kopieert, moet het hele DNA-handboek worden overgeschreven. B11 levert de inkt voor die kopieën.'
+          },
+          {
+            text: 'In groene groenten (spinazie, asperges, linzen) zit folaat vast aan kleine "staartjes". Je darm knipt die staartjes eraf zodat de losse sleutel het waterige bloed in kan.',
+            example: '<strong>Keukentip:</strong> Omdat folaat wateroplosbaar én kwetsbaar voor hitte is, verlies je bij kort stomen veel minder dan bij lang koken.'
+          },
+          {
+            text: 'Via het bloed gaat B11 naar je lever en beenmerg (waar elke seconde miljoenen nieuwe bloedcellen worden gebouwd). Overschotten verlaten je lichaam via de nieren.',
+            example: '<strong>Kettingreactie:</strong> Zonder vitamine B12 blijft B11 vastzitten in een "onbruikbare" vorm — die twee hebben elkaar echt nodig.'
+          },
+          {
+            ok: 'Je beenmerg maakt mooie, normale rode en witte bloedcellen aan — genoeg zuurstof en een sterke afweer.',
+            low: 'Bij een tekort kunnen cellen zich niet goed delen: rode bloedcellen worden te groot en werken minder goed (bloedarmoede & vermoeidheid).',
+            example: '<strong>Alledaags beeld:</strong> Een drukkerij met halflege inktpatronen — de pagina’s komen onvolledig van de pers.'
+          }
+        ],
+        role: 'Celdeling, aanmaak rode/witte bloedcellen en vroege zwangerschap.',
+        tip: 'Natuurlijk folaat uit groenten wordt voor ~50–65% opgenomen; stomen behoudt veel meer dan lang koken.',
+        items: [
+          { name: 'Edamame', per100: 311, portion: 80, portionLabel: '80 g', bio: 0.60, bioRange: '50–70%', kcal: 121, drink: false, vegan: true, note: 'Uitzonderlijk rijk aan folaat' },
+          { name: 'Spinazie (rauw)', per100: 194, portion: 80, portionLabel: '80 g', bio: 0.55, bioRange: '45–65%', kcal: 23, drink: false, vegan: true, note: 'Topper in calorie-efficiëntie' },
+          { name: 'Linzen (gekookt)', per100: 181, portion: 150, portionLabel: '150 g', bio: 0.60, bioRange: '50–70%', kcal: 116, drink: false, vegan: true, note: 'Bijna 100% ADH per portie' },
+          { name: 'Groene asperges', per100: 149, portion: 150, portionLabel: '150 g', bio: 0.65, bioRange: '55–75%', kcal: 22, drink: false, vegan: true, note: 'Zeer rijk én caloriearm' },
+          { name: 'Avocado', per100: 81, portion: 100, portionLabel: '100 g (½ st)', bio: 0.70, bioRange: '60–80%', kcal: 160, drink: false, vegan: true, note: 'Hoge biobeschikbaarheid' },
+          { name: 'Sinaasappelsap', per100: 30, portion: 200, portionLabel: '200 ml (1 glas)', bio: 0.75, bioRange: '65–85%', kcal: 45, drink: true, vegan: true, note: 'Vitamine C beschermt folaat' }
+        ]
+      },
+      {
+        id: 'B12', code: 'B12', name: 'Vitamine B12',
+        goalShort: 'Zenuwen, bloed & energie', goals: ['energie', 'zenuwen'],
+        chem: 'Cobalamine',
+        solubility: 'water', adh: 2.8, normType: 'ADH', unit: 'µg',
+        ul: 'Geen bovengrens vastgesteld', ulNum: null,
+        vcSlug: 'vitamine-b12.aspx', nihSlug: 'VitaminB12-HealthProfessional/',
+        color: '#E11D48',
+        metaphor: 'Het plastic isolatielaagje om je elektriciteitskabels (zenuwbanen)',
+        organs: ['brain', 'vessels', 'liver'],
+        synergy: 'Heeft maagzuur + "Intrinsic Factor" (begeleider uit je maag) nodig om de darmwand door te mogen.',
+        simSteps: [
+          {
+            text: 'Vitamine B12 is een grote, complexe sleutel met een kobalt-kern. Hij wordt alleen gemaakt door bacteriën en komt daardoor van nature voor in dierlijke voeding (vis, vlees, melk, ei).',
+            example: '<strong>Voorbeeld:</strong> Zie je zenuwen als stroomkabels van je hersenen naar je vingers. B12 onderhoudt het rubberen isolatielaagje (myeline) om die kabels.'
+          },
+          {
+            text: 'De opname is bijzonder: eerst maakt je maagzuur B12 los uit eiwitten. Daarna koppelt je maag er een "VIP-begeleider" (Intrinsic Factor) aan vast, die pas helemaal aan het eind van je dunne darm de poort opent.',
+            example: '<strong>Waarom ouderen soms een tekort krijgen:</strong> Minder maagzuur betekent dat B12 minder goed wordt losgepakt uit eten.'
+          },
+          {
+            text: 'Hoewel B12 wateroplosbaar is, is hij de enige grote uitzondering: je lever slaat een voorraad op die wel 2 tot 5 jaar mee kan gaan!',
+            example: '<strong>Let op:</strong> Daardoor merk je een tekort (bijv. als je stopt met dierlijke producten zonder verrijking) pas heel langzaam.'
+          },
+          {
+            ok: 'Zenuwsignalen schieten razendsnel en zonder kortsluiting door je lijf, en je beenmerg bouwt sterke rode bloedcellen.',
+            low: 'Zonder genoeg B12 slijt de isolatie om zenuwkabels: dat geeft tintelingen in handen/voeten, extreme vermoeidheid en geheugen-mist.',
+            example: '<strong>Alledaags beeld:</strong> Een gerafelde telefoonkabel — het signaal hapert of valt soms helemaal weg.'
+          }
+        ],
+        role: 'Aanmaak rode bloedcellen, zenuwbescherming (myeline) en DNA-synthese.',
+        tip: 'Komt van nature alleen voor in dierlijke producten (en wordt als uitzondering wél in de lever opgeslagen). Veganisten gebruiken verrijkte dranken of supplementen.',
+        items: [
+          { name: 'Mosselen (gekookt)', per100: 24.0, portion: 150, portionLabel: '150 g', bio: 0.65, bioRange: '50–75%', kcal: 172, drink: false, vegan: false, note: 'Extreem hoge B12-waarde' },
+          { name: 'Haring', per100: 13.7, portion: 75, portionLabel: '75 g (1 st)', bio: 0.80, bioRange: '70–85%', kcal: 203, drink: false, vegan: false, note: 'Sterk geconcentreerde visbron' },
+          { name: 'Zalm', per100: 4.2, portion: 120, portionLabel: '120 g', bio: 0.85, bioRange: '75–90%', kcal: 206, drink: false, vegan: false, note: 'Uitstekend opneembaar' },
+          { name: 'Ei (gekookt)', per100: 1.1, portion: 50, portionLabel: '50 g (1 ei)', bio: 0.50, bioRange: '35–60%', kcal: 143, drink: false, vegan: false, note: 'Lagere opname dan uit zuivel/vis' },
+          { name: 'Halfvolle melk', per100: 0.45, portion: 250, portionLabel: '250 ml (1 glas)', bio: 0.85, bioRange: '75–90%', kcal: 46, drink: true, vegan: false, note: 'Zeer hoge opneembaarheid' },
+          { name: 'Verrijkte havermelk', per100: 0.38, portion: 250, portionLabel: '250 ml (1 glas)', bio: 0.80, bioRange: '70–90%', kcal: 45, drink: true, vegan: true, note: 'Plantaardig alternatief (verrijkt)' }
+        ]
+      },
+      {
+        id: 'C', code: 'C', name: 'Vitamine C',
+        goalShort: 'Weerstand, huid & ijzeropname', goals: ['weerstand', 'huid'],
+        chem: 'Ascorbinezuur',
+        solubility: 'water', adh: 75, normType: 'ADH', unit: 'mg',
+        ul: '2.000 mg/dag (darmklachten)', ulNum: 2000,
+        vcSlug: 'vitamine-c.aspx', nihSlug: 'VitaminC-HealthProfessional/',
+        color: '#EA580C',
+        metaphor: 'Roestbeschermer voor je cellen + lijm (collageen) voor huid & bloedvaten',
+        organs: ['immune', 'skin', 'vessels', 'kidneys'],
+        synergy: 'Zet plantaardig ijzer om in een beter opneembare vorm (bijv. paprika of sap bij spinazie/brood).',
+        simSteps: [
+          {
+            text: 'Vitamine C is een kleine, wateroplosbare beschermer (antioxidant). Hij vangt agressieve zuurstofdeeltjes weg voordat ze cellen beschadigen, én helpt bindweefsel (collageen) te vlechten.',
+            example: '<strong>Voorbeeld:</strong> Sprenkel citroensap op een gesneden appel en hij wordt niet bruin. Precies datzelfde "anti-roest"-werk doet vitamine C in je lichaam.'
+          },
+          {
+            text: 'In je darm lost vitamine C direct op in water en wordt heel efficiënt opgenomen (bij normale porties ~85–95%). Bij megadoses sluit de darm de opnamepoort deels.',
+            example: '<strong>Slimme combi:</strong> Eet je vitamine C (paprika, kiwi) bij een maaltijd met plantaardig ijzer, dan neem je het ijzer tot wel 2–3× beter op.'
+          },
+          {
+            text: 'Via het bloed gaat vitamine C naar je afweercellen, huid, tandvlees en bloedvatwanden. Alles wat te veel is, verlaat je lichaam via je nieren.',
+            example: '<strong>Patroon:</strong> Wateroplosbaar = geen grote opslag. Liever elke dag 1 kiwi of paprika dan één keer per week een megadosis.'
+          },
+          {
+            ok: 'Je huid en bloedvaten blijven elastisch (sterk collageen), wondjes genezen vlot en je witte bloedcellen zijn scherp tegen indringers.',
+            low: 'Bij een tekort verzwakt het bindweefsel (bloedend tandvlees, sneller blauwe plekken) en herstel je trager.',
+            example: '<strong>Alledaags beeld:</strong> Zonder goede cement tussen de stenen wordt een muur broos — vitamine C helpt het cement te maken.'
+          }
+        ],
+        role: 'Antioxidant, collageen (huid/bindweefsel), weerstand en betere ijzeropname.',
+        tip: 'Zeer gevoelig voor hitte en lang koken. Rauwe paprika, kiwi of vers sap behouden vrijwel alle vitamine C.',
+        items: [
+          { name: 'Rozenbottel (vers)', per100: 426, portion: 20, portionLabel: '20 g', bio: 0.85, bioRange: '75–90%', kcal: 162, drink: false, vegan: true, note: 'Hoogste per 100g, kleine portie' },
+          { name: 'Rode paprika (rauw)', per100: 150, portion: 150, portionLabel: '150 g (1 st)', bio: 0.90, bioRange: '80–95%', kcal: 31, drink: false, vegan: true, note: '300% ADH in één paprika!' },
+          { name: 'Peterselie (vers)', per100: 133, portion: 10, portionLabel: '10 g (bosje)', bio: 0.85, bioRange: '75–90%', kcal: 36, drink: false, vegan: true, note: 'Hoog per 100g, laag per portie' },
+          { name: 'Kiwi (groen)', per100: 93, portion: 75, portionLabel: '75 g (1 st)', bio: 0.95, bioRange: '85–95%', kcal: 61, drink: false, vegan: true, note: 'Bijna 100% ADH per stuk' },
+          { name: 'Broccoli (gestoomd)', per100: 65, portion: 150, portionLabel: '150 g', bio: 0.85, bioRange: '75–90%', kcal: 35, drink: false, vegan: true, note: 'Stomen spaart vitamine C' },
+          { name: 'Sinaasappelsap (vers)', per100: 50, portion: 200, portionLabel: '200 ml (1 glas)', bio: 0.90, bioRange: '80–95%', kcal: 45, drink: true, vegan: true, note: 'Klassieke vloeibare bron' }
+        ]
+      },
+      {
+        id: 'D', code: 'D', name: 'Vitamine D',
+        goalShort: 'Botten, spieren & weerstand', goals: ['botten', 'weerstand'],
+        chem: 'Calciferol (D3 / D2)',
+        solubility: 'fat', adh: 10, normType: 'ADH', unit: 'µg',
+        ul: '100 µg/dag', ulNum: 100,
+        vcSlug: 'vitamine-d.aspx', nihSlug: 'VitaminD-HealthProfessional/',
+        color: '#CA8A04',
+        metaphor: 'De poortwachter in je darm die de deur opent voor calcium (bot-bouwstenen)',
+        organs: ['bones', 'muscles', 'immune', 'liver', 'kidneys'],
+        synergy: 'Werkt samen met Calcium (laat binnen), Vitamine K (zet vast in bot) en Magnesium (activeert D).',
+        simSteps: [
+          {
+            text: 'Vitamine D is eigenlijk een voor-hormoon met een olie-achtige vorm. Je maakt het vooral zelf in je huid onder invloed van zonlicht, en haalt een deel uit vette vis of eieren.',
+            example: '<strong>D3 vs. D2:</strong> D3 (uit zon, vis, ei) past iets beter in de transport-eiwitten van je bloed dan D2 (uit paddenstoelen).'
+          },
+          {
+            text: 'Komt vitamine D via eten binnen, dan heeft hij — net als A, E en K — een beetje vet nodig als taxi-bolletje om de darmwand over te steken.',
+            example: '<strong>Logisch:</strong> Vette vis (zalm, haring) en eidooier brengen hun eigen vet-taxi al mee!'
+          },
+          {
+            text: 'Eenmaal binnen wordt vitamine D eerst in je lever en daarna in je nieren "aangezet" tot zijn actieve vorm, en deels opgeslagen in je vetweefsel als wintervoorraad.',
+            example: '<strong>In Nederland:</strong> Van oktober t/m maart staat de zon te laag om zelf D aan te maken — dan leun je op voorraad, voeding of een pil.'
+          },
+          {
+            ok: 'Actieve vitamine D opent de calcium-poorten in je darm zodat je botten hard blijven, helpt je spieren krachtig samentrekken en stuurt je afweer aan.',
+            low: 'Zonder genoeg D glijdt calcium uit je eten grotendeels ongebruikt door je darm: je botten worden op termijn zwakker en je spieren sneller slap.',
+            example: '<strong>Alledaags beeld:</strong> Een vrachtwagen vol bakstenen (calcium) voor een gesloten hek — zonder poortwachter (D) komen ze het terrein niet op.'
+          }
+        ],
+        role: 'Calciumopname voor sterke botten en tanden, spierfunctie en weerstand.',
+        tip: 'Zonlicht op de huid is de hoofdleverancier. D3 (dierlijk/korstmos) verhoogt bloedwaarden effectiever dan D2 (paddenstoelen).',
+        items: [
+          { name: 'Levertraan', per100: 250, portion: 5, portionLabel: '5 ml (1 tl)', bio: 0.95, bioRange: '85–95%', kcal: 900, drink: true, vegan: false, note: 'Pure vitamine D3 olie' },
+          { name: 'Haring', per100: 16.0, portion: 75, portionLabel: '75 g (1 st)', bio: 0.90, bioRange: '80–95%', kcal: 203, drink: false, vegan: false, note: 'Vette vis rijk aan D3' },
+          { name: 'Wilde zalm', per100: 13.0, portion: 120, portionLabel: '120 g', bio: 0.90, bioRange: '80–95%', kcal: 182, drink: false, vegan: false, note: 'Hoogste score per normale portie' },
+          { name: 'UV-champignons', per100: 10.0, portion: 100, portionLabel: '100 g', bio: 0.65, bioRange: '50–75%', kcal: 22, drink: false, vegan: true, note: 'Vitamine D2 door UV-belichting' },
+          { name: 'Ei (gekookt)', per100: 2.2, portion: 50, portionLabel: '50 g (1 ei)', bio: 0.85, bioRange: '75–90%', kcal: 143, drink: false, vegan: false, note: 'D3 in de eidooier' },
+          { name: 'Verrijkte sojamelk', per100: 0.75, portion: 250, portionLabel: '250 ml (1 glas)', bio: 0.75, bioRange: '65–85%', kcal: 42, drink: true, vegan: true, note: 'Plantaardige drank met D2/D3' }
+        ]
+      },
+      {
+        id: 'E', code: 'E', name: 'Vitamine E',
+        goalShort: 'Celbescherming & huid', goals: ['huid', 'weerstand'],
+        chem: 'Alfa-tocoferol',
+        solubility: 'fat', adh: 13, normType: 'AI', unit: 'mg',
+        ul: '300 mg/dag', ulNum: 300,
+        vcSlug: 'vitamine-e.aspx', nihSlug: 'VitaminE-HealthProfessional/',
+        color: '#65A30D',
+        metaphor: 'De bodyguard in het vetlaagje om elke celwand (voorkomt "ranzig" worden)',
+        organs: ['skin', 'vessels', 'immune', 'liver'],
+        synergy: 'Vitamine C kan een "opgebruikte" vitamine E weer opladen zodat hij opnieuw kan beschermen!',
+        simSteps: [
+          {
+            text: 'Elke cel in je lichaam heeft een dun vet-huidje (celmembraan). Vitamine E is een vetoplosbaar schild dat precies in dat vetlaagje past om het te beschermen tegen oxidatie.',
+            example: '<strong>Voorbeeld:</strong> Net zoals notenolie ranzig kan worden in de zon, kunnen celwanden beschadigen. Vitamine E vangt die klappen op.'
+          },
+          {
+            text: 'Omdat vitamine E vooral voorkomt in noten, pitten, avocado en plantaardige oliën, zit het vet-transportbolletje er van nature al omheen in je darm.',
+            example: '<strong>Handig:</strong> Een handje zonnebloempitten of amandelen (25g) levert direct 50–68% van je dagdoel én de gezonde vetten voor opname.'
+          },
+          {
+            text: 'Via de lymfe en lever wordt vitamine E ingebouwd in vetdeeltjes in je bloed en opgeslagen in je vetweefsel en celwanden.',
+            example: '<strong>Teamwork:</strong> Als vitamine E een vrije radicaal heeft tegengehouden, laadt vitamine C hem in het bloed weer op.'
+          },
+          {
+            ok: 'Je celwanden, bloedvaten en huid blijven soepel en goed beschermd tegen dagelijkse oxidatieve stress.',
+            low: 'Een echt tekort is zeldzaam (meestal alleen bij vetopname-stoornissen) en maakt rode bloedcellen en zenuwen kwetsbaarder.',
+            example: '<strong>Alledaags beeld:</strong> Een waterafstotende beschermlaag op een jas — regen parelt eraf in plaats van naar binnen te trekken.'
+          }
+        ],
+        role: 'Vetoplosbare antioxidant die celmembranen en weefsels beschermt.',
+        tip: 'Natuurlijke alfa-tocoferol uit noten, zaden en koudgeperste oliën is biologisch het meest actief.',
+        items: [
+          { name: 'Tarwekiemolie', per100: 149, portion: 10, portionLabel: '10 ml (1 el)', bio: 0.90, bioRange: '80–95%', kcal: 884, drink: true, vegan: true, note: 'Rijkste natuurlijke oliebron' },
+          { name: 'Zonnebloempitten', per100: 35.2, portion: 25, portionLabel: '25 g (handje)', bio: 0.85, bioRange: '75–90%', kcal: 584, drink: false, vegan: true, note: 'Dekt ~68% AI per handje' },
+          { name: 'Amandelen', per100: 25.6, portion: 25, portionLabel: '25 g (handje)', bio: 0.85, bioRange: '75–90%', kcal: 579, drink: false, vegan: true, note: 'Topper onder de noten' },
+          { name: 'Hazelnoten', per100: 15.0, portion: 25, portionLabel: '25 g (handje)', bio: 0.85, bioRange: '75–90%', kcal: 628, drink: false, vegan: true, note: 'Goed opneembaar' },
+          { name: 'Avocado', per100: 2.1, portion: 100, portionLabel: '100 g (½ st)', bio: 0.90, bioRange: '80–95%', kcal: 160, drink: false, vegan: true, note: 'Eigen gezonde vetten helpen opname' },
+          { name: 'Amandelmelk (verr.)', per100: 1.6, portion: 250, portionLabel: '250 ml (1 glas)', bio: 0.80, bioRange: '70–85%', kcal: 24, drink: true, vegan: true, note: 'Zeer hoog per 100 kcal!' }
+        ]
+      },
+      {
+        id: 'K', code: 'K', name: 'Vitamine K',
+        goalShort: 'Bloedstolling & botten', goals: ['botten', 'zenuwen'],
+        chem: 'Fyllochinon (K1) & Menachinon (K2)',
+        solubility: 'fat', adh: 70, normType: 'AI', unit: 'µg',
+        ul: 'Geen bovengrens vastgesteld', ulNum: null,
+        vcSlug: 'vitamine-k.aspx', nihSlug: 'VitaminK-HealthProfessional/',
+        color: '#15803D',
+        metaphor: 'Schakelaar voor lekkage-tape (bloedstolling) + verkeersregelaar voor calcium',
+        organs: ['vessels', 'bones', 'liver'],
+        synergy: 'Vitamine D laat calcium binnen → Vitamine K stuurt dat calcium naar je botten i.p.v. je bloedvaten.',
+        simSteps: [
+          {
+            text: 'Vitamine K is een olie-achtige "aanklik-sleutel" die twee soorten eiwitten in je lichaam activeert: stollings-eiwitten (om wondjes te dichten) en bot-eiwitten (om calcium vast te klikken).',
+            example: '<strong>Waarom je er 2 vormen van hebt:</strong> K1 (bladgroente) gaat vooral naar je lever voor stolling; K2 (natto, kaas) heeft een langere staart en bereikt ook je botten en bloedvaten.'
+          },
+          {
+            text: 'Hier zit de bottleneck bij opname: K1 in spinazie zit letterlijk opgesloten in taaie plantencelwanden (~10–25% opname). K2 in kaas of natto zit al los in vet, dus de vet-taxi pakt ~80–95% direct op.',
+            example: '<strong>Praktische truc:</strong> Een scheutje olijfolie of klontje boter over je spinazie of boerenkool maakt de vet-taxi actief en verhoogt de K1-opname flink.'
+          },
+          {
+            text: 'Via de lymfe en het bloed reist vitamine K eerst naar je lever (het stollingscentrum) en — vooral bij K2 — verder door je bloedbaan naar je botten en vaatwanden.',
+            example: '<strong>Samenwerking:</strong> Zonder vitamine K blijven de eiwitten in je lever en botten gewoon "uit" staan — ook al eet je genoeg calcium.'
+          },
+          {
+            ok: '1) Snijd je je in je vinger, dan klikt K de stollings-tape aan zodat het bloeden stopt. 2) Calcium uit je bloed wordt netjes vastgeklikt in je botten en blijft weg uit je aderen.',
+            low: 'Bij een tekort stolt bloed veel langzamer (sneller blauwe plekken/bloedingen) en wordt calcium minder goed in je botten vastgelegd.',
+            example: '<strong>Alledaags beeld:</strong> Een noodreparatie-set voor lekken + een verkeersregelaar die vrachtwagens met stenen naar de bouwplaats (bot) stuurt.'
+          }
+        ],
+        role: 'Bloedstolling en het vastleggen van calcium in botten.',
+        tip: 'K1 uit bladgroente wordt beperkt opgenomen (~10–25%), maar een beetje vet verhoogt dit duidelijk. K2 uit natto of kaas wordt veel efficiënter (~80–95%) opgenomen.',
+        items: [
+          { name: 'Natto (soja)', per100: 939, portion: 45, portionLabel: '45 g (1 bakje)', bio: 0.90, bioRange: '80–95%', kcal: 212, drink: false, vegan: true, note: 'Vitamine K2 (MK-7), top-opname' },
+          { name: 'Spinazie (gekookt)', per100: 494, portion: 150, portionLabel: '150 g', bio: 0.20, bioRange: '10–25%', kcal: 23, drink: false, vegan: true, note: 'Enorm veel K1, lage vrije opname' },
+          { name: 'Boerenkool (gekookt)', per100: 418, portion: 150, portionLabel: '150 g', bio: 0.20, bioRange: '10–25%', kcal: 35, drink: false, vegan: true, note: 'Eet met beetje olie/boter' },
+          { name: 'Broccoli (gestoomd)', per100: 141, portion: 150, portionLabel: '150 g', bio: 0.25, bioRange: '15–30%', kcal: 35, drink: false, vegan: true, note: 'Sterke dagelijkse K1-bron' },
+          { name: 'Oude kaas', per100: 76, portion: 30, portionLabel: '30 g (1 plak)', bio: 0.85, bioRange: '75–90%', kcal: 390, drink: false, vegan: false, note: 'Goed opneembare vitamine K2' },
+          { name: 'Matcha thee', per100: 28, portion: 200, portionLabel: '200 ml (1 kom)', bio: 0.45, bioRange: '30–55%', kcal: 3, drink: true, vegan: true, note: 'Verrassende K1-drank (top per kcal)' }
+        ]
+      }
+    ];
+
+    const MEAL_ITEMS = [
+      { id: 'paprika', label: '🫑 1 rode paprika (150g)', nutrients: { A: 235, B6: 0.44, B11: 69, C: 225, E: 2.4, K: 7.4 }, hasCaroteneOrK1: true },
+      { id: 'spinazie', label: '🥬 Spinazie gekookt (150g)', nutrients: { A: 788, B2: 0.35, B6: 0.36, B11: 219, C: 15, E: 3.1, K: 741 }, hasCaroteneOrK1: true },
+      { id: 'eieren', label: '🥚 2 gekookte eieren (100g)', nutrients: { A: 160, B2: 0.51, B5: 1.4, B8: 20, B11: 44, B12: 1.1, D: 2.2, E: 1.1 } },
+      { id: 'zalm', label: '🐟 Wilde zalm (120g)', nutrients: { B1: 0.25, B2: 0.45, B3: 9.6, B5: 1.9, B6: 1.13, B8: 6, B12: 5.0, D: 15.6, E: 1.4 } },
+      { id: 'melk', label: '🥛 1 glas melk (250ml)', nutrients: { A: 50, B2: 0.45, B5: 0.9, B8: 5, B12: 1.13 } },
+      { id: 'kiwi', label: '🥝 1 kiwi (75g)', nutrients: { C: 70, E: 1.1, K: 30, B11: 19 } },
+      { id: 'amandelen', label: '🌰 Handje amandelen (25g)', nutrients: { B2: 0.29, B3: 0.9, E: 6.4 } },
+      { id: 'havermout', label: '🥣 Havermout (50g)', nutrients: { B1: 0.28, B5: 0.65, B11: 28 } },
+      { id: 'lever', label: '🥩 Runderlever (75g)', nutrients: { A: 5775, B2: 2.07, B3: 10, B5: 5.3, B6: 0.8, B8: 31, B11: 195, B12: 45 } },
+      { id: 'olie', label: '🫒 + 1 el olijfolie (vet-booster)', isOil: true, nutrients: { E: 1.9, K: 6 } }
+    ];
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    const state = {
+      simVitId: 'K', // Start with Vitamine K as immediate "aha!" example
+      simStep: 0,    // 0..3
+      simCond: 'ok', // 'ok' | 'low'
+      simPlaying: false,
+      simTimer: null,
+      speaking: false,
+      metric: 'per100g',
+      goal: 'all',
+      solubility: 'all',
+      diet: 'all',
+      search: '',
+      mealSelected: new Set()
+    };
+
+    // =========================================================================
+    // BODY SIMULATOR RENDERING (SVG Poppetje + Organen + Molecuulroute)
+    // =========================================================================
+    const ORGAN_COORDS = {
+      brain:   { x: 165, y: 44,  label: 'Hersenen & zenuwen' },
+      eyes:    { x: 165, y: 66,  label: 'Ogen' },
+      skin:    { x: 96,  y: 158, label: 'Huid & barrière' },
+      immune:  { x: 234, y: 122, label: 'Afweer' },
+      vessels: { x: 174, y: 138, label: 'Hart & bloed' },
+      liver:   { x: 140, y: 184, label: 'Lever (opslag)' },
+      gut:     { x: 165, y: 224, label: 'Darm (opname)' },
+      kidneys: { x: 196, y: 204, label: 'Nieren (afvoer)' },
+      muscles: { x: 222, y: 185, label: 'Spieren' },
+      bones:   { x: 142, y: 318, label: 'Botten' }
+    };
+
+    function renderBodySvg(vit) {
+      const svg = document.getElementById('bodySvg');
+      const step = state.simStep;
+      const isLow = state.simCond === 'low' && step === 3;
+      const accent = isLow ? '#DC2626' : vit.color;
+      const isFat = vit.solubility === 'fat';
+
+      // Determine active organs based on current step
+      let activeOrgans = [];
+      if (step === 0) activeOrgans = ['eyes']; // mouth/food entry shown via top marker
+      if (step === 1) activeOrgans = ['gut'];
+      if (step === 2) activeOrgans = isFat ? ['gut', 'liver', 'vessels'] : ['gut', 'vessels', 'kidneys'];
+      if (step === 3) activeOrgans = vit.organs;
+
+      // Active token position on body
+      let tokenPos = { x: 165, y: 86 }; // mouth
+      if (step === 1) tokenPos = { x: 165, y: 224 }; // gut
+      if (step === 2) tokenPos = isFat ? { x: 140, y: 184 } : { x: 174, y: 138 }; // liver or vessels
+      if (step === 3) {
+        const firstOrg = ORGAN_COORDS[vit.organs[0]] || ORGAN_COORDS.vessels;
+        tokenPos = { x: firstOrg.x, y: firstOrg.y };
+      }
+
+      // Route path
+      const routePath = step === 0
+        ? 'M 165 82 L 165 110'
+        : step === 1
+          ? 'M 165 86 L 165 224'
+          : step === 2
+            ? (isFat ? 'M 165 224 Q 140 212 140 184 Q 140 155 174 138' : 'M 165 224 Q 178 180 174 138 M 174 138 Q 202 168 196 204')
+            : `M 165 224 L ${tokenPos.x} ${tokenPos.y}`;
+
+      // Inset zoom-box (top right inside SVG) illustrating the mechanical concept of the current step!
+      let insetMarkup = '';
+      if (step === 0) {
+        insetMarkup = `
+          <text x="342" y="34" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#52525B">1. DE VORM (SLEUTEL)</text>
+          <!-- Key / puzzle molecule shape -->
+          <g transform="translate(302, 54)">
+            <circle cx="18" cy="18" r="14" fill="${vit.color}" opacity="0.22" stroke="${vit.color}" stroke-width="2" />
+            <circle cx="18" cy="18" r="6" fill="${vit.color}" />
+            <rect x="30" y="14" width="38" height="8" rx="4" fill="${vit.color}" />
+            <rect x="52" y="22" width="6" height="8" rx="2" fill="${vit.color}" />
+            <rect x="61" y="22" width="6" height="11" rx="2" fill="${vit.color}" />
+          </g>
+          <text x="342" y="102" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="10" font-weight="600" fill="#18181B">${isFat ? 'Olie-achtige vorm' : 'Water-minnende vorm'}</text>
+          <text x="342" y="116" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="9" fill="#71717A">Past op 1 uniek slot</text>
+        `;
+      } else if (step === 1) {
+        insetMarkup = isFat
+          ? `
+            <text x="342" y="34" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#92400E">2. VET-TAXI (MICEL)</text>
+            <!-- Fat droplet carrying the vitamin key -->
+            <circle cx="342" cy="70" r="24" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2" stroke-dasharray="4 2" />
+            <circle cx="342" cy="70" r="10" fill="${vit.color}" />
+            <text x="342" y="73.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF">${vit.code}</text>
+            <text x="342" y="107" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="9.5" font-weight="600" fill="#92400E">Vet neemt ${vit.code} mee</text>
+            <text x="342" y="119" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="8.5" fill="#71717A">door de darmwand</text>
+          `
+          : `
+            <text x="342" y="34" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#0369A1">2. WATER-OPNAME</text>
+            <rect x="296" y="48" width="92" height="42" rx="10" fill="#E0F2FE" stroke="#38BDF8" stroke-width="1.5" />
+            <circle cx="322" cy="69" r="9" fill="${vit.color}" />
+            <text x="322" y="72.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#FFFFFF">${vit.code}</text>
+            <path d="M 336 69 L 368 69" stroke="#0284C7" stroke-width="2" stroke-linecap="round" />
+            <polygon points="366,65 374,69 366,73" fill="#0284C7" />
+            <text x="342" y="106" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="9.5" font-weight="600" fill="#0369A1">Lost op in water</text>
+            <text x="342" y="118" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="8.5" fill="#71717A">Direct je bloed in</text>
+          `;
+      } else if (step === 2) {
+        insetMarkup = isFat
+          ? `
+            <text x="342" y="34" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#92400E">3. MAGAZIJN (LEVER)</text>
+            <rect x="304" y="46" width="76" height="44" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5" />
+            <rect x="312" y="62" width="60" height="22" rx="4" fill="${vit.color}" opacity="0.75" />
+            <line x1="308" y1="54" x2="376" y2="54" stroke="#B91C1C" stroke-width="1.2" stroke-dasharray="3 2" />
+            <text x="342" y="105" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="9.5" font-weight="600" fill="#78350F">Bouwt voorraad op</text>
+            <text x="342" y="118" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="8.5" fill="#71717A">${vit.ulNum ? 'Let op bovengrens (UL)' : 'Uitgifte op aanvraag'}</text>
+          `
+          : `
+            <text x="342" y="34" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#0369A1">3. SNELLE DOORSTROOM</text>
+            <rect x="304" y="46" width="64" height="42" rx="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5" />
+            <path d="M 368 62 L 382 62 L 382 76" fill="none" stroke="#0284C7" stroke-width="2.2" stroke-linecap="round" />
+            <circle cx="382" cy="84" r="2.5" fill="#0284C7" />
+            <circle cx="336" cy="67" r="9" fill="${vit.color}" />
+            <text x="336" y="70.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#FFFFFF">${vit.code}</text>
+            <text x="342" y="105" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="9.5" font-weight="600" fill="#0369A1">Overschot via nieren</text>
+            <text x="342" y="118" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="8.5" fill="#71717A">Elke dag bijvullen</text>
+          `;
+      } else {
+        insetMarkup = isLow
+          ? `
+            <text x="342" y="34" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#DC2626">4. BIJ TEKORT</text>
+            <rect x="302" y="48" width="80" height="38" rx="8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="4 3" />
+            <text x="342" y="72" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="11" font-weight="700" fill="#991B1B">Slot blijft uit</text>
+            <text x="342" y="105" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="9.5" font-weight="600" fill="#B91C1C">Proces hapert</text>
+            <text x="342" y="118" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="8.5" fill="#71717A">Sleutel ontbreekt</text>
+          `
+          : `
+            <text x="342" y="34" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#15803D">4. KLIKT VAST!</text>
+            <rect x="302" y="48" width="80" height="38" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5" />
+            <circle cx="322" cy="67" r="9" fill="${vit.color}" />
+            <text x="322" y="70.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#FFFFFF">${vit.code}</text>
+            <text x="358" y="71" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="11" font-weight="700" fill="#14532D">AAN &#10003;</text>
+            <text x="342" y="105" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="9.5" font-weight="600" fill="#15803D">Mechanisme draait</text>
+            <text x="342" y="118" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="8.5" fill="#71717A">Orgaan werkt optimaal</text>
+          `;
+      }
+
+      // Render organ dots & labels
+      const organsSvg = Object.entries(ORGAN_COORDS).map(([id, pos]) => {
+        const isActive = activeOrgans.includes(id);
+        const r = isActive ? 11 : 6.5;
+        const fill = isActive ? accent : '#E4E4E7';
+        const stroke = isActive ? '#FFFFFF' : '#A1A1AA';
+        return `
+          <g class="organ-node" opacity="${isActive ? 1 : 0.45}">
+            ${isActive ? `<circle cx="${pos.x}" cy="${pos.y}" r="16" fill="${accent}" opacity="0.22" class="pulse-circle" />` : ''}
+            <circle cx="${pos.x}" cy="${pos.y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="2" />
+          </g>
+        `;
+      }).join('');
+
+      // Active organ callout list on bottom-right of SVG
+      const activeListSvg = activeOrgans.map((id, i) => {
+        const o = ORGAN_COORDS[id];
+        if (!o) return '';
+        const ly = 175 + i * 24;
+        return `
+          <g>
+            <circle cx="290" cy="${ly}" r="4.5" fill="${accent}" />
+            <text x="301" y="${ly + 3.5}" font-family="DM Sans, sans-serif" font-size="11" font-weight="600" fill="#18181B">${o.label}</text>
+          </g>
+        `;
+      }).join('');
+
+      svg.innerHTML = `
+        <!-- Clean minimalist human silhouette (left/center) -->
+        <g fill="#EFECE5" stroke="#D4D4D8" stroke-width="1.8" stroke-linejoin="round">
+          <!-- Head -->
+          <circle cx="165" cy="56" r="32" />
+          <!-- Neck -->
+          <rect x="153" y="86" width="24" height="16" rx="6" />
+          <!-- Torso -->
+          <path d="M 116 108 Q 165 98 214 108 L 226 196 Q 224 244 206 254 L 124 254 Q 106 244 104 196 Z" />
+          <!-- Arms -->
+          <path d="M 116 112 L 86 190 Q 82 204 94 208 Q 104 210 108 196 L 122 146" />
+          <path d="M 214 112 L 244 190 Q 248 204 236 208 Q 226 210 222 196 L 208 146" />
+          <!-- Legs -->
+          <path d="M 126 252 L 122 396 Q 122 410 138 410 Q 152 410 154 396 L 160 274" />
+          <path d="M 204 252 L 208 396 Q 208 410 192 410 Q 178 410 176 396 L 170 274" />
+        </g>
+
+        <!-- Subtle internal anatomy hints (spine, ribs, gut) -->
+        <g fill="none" stroke="#D4D4D8" stroke-width="1.2" opacity="0.8">
+          <line x1="165" y1="102" x2="165" y2="238" stroke-dasharray="3 3" />
+          <ellipse cx="165" cy="224" rx="22" ry="13" />
+          <line x1="142" y1="274" x2="142" y2="380" stroke-width="3" stroke-linecap="round" opacity="0.5" />
+          <line x1="188" y1="274" x2="188" y2="380" stroke-width="3" stroke-linecap="round" opacity="0.5" />
+        </g>
+
+        <!-- Active flow path -->
+        <path d="${routePath}" fill="none" stroke="${accent}" stroke-width="2.6" stroke-dasharray="5 4" stroke-linecap="round" opacity="0.85" />
+
+        <!-- Organ nodes -->
+        ${organsSvg}
+
+        <!-- Active Vitamin Token on current position -->
+        <g transform="translate(${tokenPos.x}, ${tokenPos.y})">
+          <circle cx="0" cy="0" r="14" fill="${accent}" stroke="#FFFFFF" stroke-width="2.5" />
+          <text x="0" y="4" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#FFFFFF">${vit.code}</text>
+        </g>
+
+        <!-- Top-right Inset Zoom Box (Mechanism) -->
+        <rect x="276" y="14" width="132" height="118" rx="14" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1.4" />
+        ${insetMarkup}
+
+        <!-- Active zones legend box -->
+        <rect x="276" y="146" width="132" height="${Math.max(70, activeOrgans.length * 24 + 34)}" rx="14" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1.2" />
+        <text x="288" y="162" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#71717A">ACTIEF IN STAP ${step + 1}</text>
+        ${activeListSvg}
+
+        <!-- Step progress indicator at bottom left -->
+        <text x="165" y="432" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="${accent}">
+          ${step === 0 ? 'INGANG: VORM IN ETEN' : step === 1 ? 'DARM: UITPAKKEN & OPNAME' : step === 2 ? (isFat ? 'ROUTE: VET-TAXI → LEVER' : 'ROUTE: BLOED → NIEREN') : (isLow ? 'EFFECT: TEKORT (HAPERT)' : 'EFFECT: ACTIEF IN ORGAAN')}
+        </text>
+      `;
+    }
+
+    function renderSimulator() {
+      const vit = VITAMINS.find(v => v.id === state.simVitId) || VITAMINS[12];
+
+      // Strip buttons
+      const strip = document.getElementById('simVitStrip');
+      strip.innerHTML = `<span style="font-size:11.5px; font-weight:600; color:var(--ink-faint); margin-right:6px;">Kies vitamine:</span>` +
+        VITAMINS.map(v => `
+          <button type="button" class="sim-vit-btn ${v.id === vit.id ? 'active' : ''}"
+                  data-sim-vit="${v.id}"
+                  style="${v.id === vit.id ? `background:${v.color};` : ''}">
+            ${v.code}
+          </button>
+        `).join('');
+
+      // Header info
+      const badge = document.getElementById('simBadge');
+      badge.textContent = vit.code;
+      badge.style.background = vit.color;
+      document.getElementById('simTitle').textContent = vit.name;
+      document.getElementById('simGoalLine').textContent = vit.goalShort;
+      document.getElementById('simChem').textContent = vit.chem;
+
+      const solPill = document.getElementById('simSolPill');
+      solPill.textContent = vit.solubility === 'fat' ? 'Vetoplosbaar (vet-taxi)' : 'Wateroplosbaar';
+      solPill.className = `solubility-pill ${vit.solubility}`;
+      document.getElementById('simNormTag').textContent = `${vit.normType}: ${vit.adh} ${vit.unit}/dag`;
+
+      document.getElementById('simMetaphorBox').style.borderLeftColor = vit.color;
+      document.getElementById('simMetaphorText').textContent = vit.metaphor;
+
+      // Step tabs
+      document.querySelectorAll('#simStepTabs .step-tab').forEach(tab => {
+        tab.classList.toggle('active', Number(tab.dataset.step) === state.simStep);
+      });
+
+      // Step text
+      const stepObj = vit.simSteps[state.simStep];
+      const text = state.simStep === 3
+        ? (state.simCond === 'ok' ? stepObj.ok : stepObj.low)
+        : stepObj.text;
+
+      document.getElementById('simNarratorText').textContent = text;
+      document.getElementById('simNarratorExample').innerHTML = stepObj.example;
+
+      // Condition switch styling
+      const condBtns = document.querySelectorAll('#simConditionSwitch button');
+      condBtns[0].className = state.simCond === 'ok' ? 'active-ok' : '';
+      condBtns[1].className = state.simCond === 'low' ? 'active-low' : '';
+
+      // Bottom cards
+      document.getElementById('simSynergyText').textContent = vit.synergy;
+      const top3 = vit.items
+        .map(it => ({ name: it.name, portion: it.portionLabel, adh: Math.round(((it.per100 * it.portion / 100) / vit.adh) * 100) }))
+        .sort((a, b) => b.adh - a.adh)
+        .slice(0, 3)
+        .map(x => `${x.name} (${x.adh}%)`)
+        .join(' · ');
+      document.getElementById('simTopSources').textContent = top3;
+
+      // Play/pause button
+      document.getElementById('btnPlayPause').innerHTML = state.simPlaying ? '&#10074;&#10074; Pauzeer' : '&#9654; Speel af';
+
+      renderBodySvg(vit);
+    }
+
+    function stopSimPlayback() {
+      state.simPlaying = false;
+      if (state.simTimer) {
+        clearInterval(state.simTimer);
+        state.simTimer = null;
+      }
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      state.speaking = false;
+      document.getElementById('btnSpeak').classList.remove('active-voice');
+    }
+
+    function speakCurrentStep() {
+      if (!('speechSynthesis' in window)) {
+        alert('Voorlezen wordt niet ondersteund door deze browser.');
+        return;
+      }
+      if (state.speaking) {
+        window.speechSynthesis.cancel();
+        state.speaking = false;
+        document.getElementById('btnSpeak').classList.remove('active-voice');
+        return;
+      }
+      const vit = VITAMINS.find(v => v.id === state.simVitId);
+      const stepObj = vit.simSteps[state.simStep];
+      const spokenText = state.simStep === 3
+        ? (state.simCond === 'ok' ? stepObj.ok : stepObj.low)
+        : stepObj.text;
+
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(`${vit.name}, stap ${state.simStep + 1}. ${spokenText}`);
+      utter.lang = 'nl-NL';
+      utter.rate = 0.98;
+      utter.onend = () => {
+        state.speaking = false;
+        document.getElementById('btnSpeak').classList.remove('active-voice');
+      };
+      state.speaking = true;
+      document.getElementById('btnSpeak').classList.add('active-voice');
+      window.speechSynthesis.speak(utter);
+    }
+
+    // Simulator event listeners
+    document.getElementById('simToggleBtn').addEventListener('click', () => {
+      const shell = document.getElementById('simShell');
+      const collapsed = shell.classList.toggle('collapsed');
+      document.getElementById('simToggleBtn').innerHTML = collapsed ? 'Uitklappen +' : 'Inklappen &minus;';
+      if (collapsed) stopSimPlayback();
+    });
+
+    document.getElementById('simVitStrip').addEventListener('click', e => {
+      const btn = e.target.closest('[data-sim-vit]');
+      if (!btn) return;
+      stopSimPlayback();
+      state.simVitId = btn.dataset.simVit;
+      state.simStep = 0;
+      state.simCond = 'ok';
+      renderSimulator();
+    });
+
+    document.getElementById('simStepTabs').addEventListener('click', e => {
+      const tab = e.target.closest('[data-step]');
+      if (!tab) return;
+      stopSimPlayback();
+      state.simStep = Number(tab.dataset.step);
+      renderSimulator();
+    });
+
+    document.getElementById('btnPrevStep').addEventListener('click', () => {
+      stopSimPlayback();
+      state.simStep = (state.simStep + 3) % 4;
+      renderSimulator();
+    });
+
+    document.getElementById('btnNextStep').addEventListener('click', () => {
+      stopSimPlayback();
+      state.simStep = (state.simStep + 1) % 4;
+      renderSimulator();
+    });
+
+    document.getElementById('btnPlayPause').addEventListener('click', () => {
+      if (state.simPlaying) {
+        stopSimPlayback();
+        renderSimulator();
+        return;
+      }
+      state.simPlaying = true;
+      renderSimulator();
+      state.simTimer = setInterval(() => {
+        if (state.simStep < 3) {
+          state.simStep += 1;
+        } else {
+          stopSimPlayback();
+        }
+        renderSimulator();
+      }, 4500);
+    });
+
+    document.getElementById('btnSpeak').addEventListener('click', speakCurrentStep);
+
+    document.getElementById('simConditionSwitch').addEventListener('click', e => {
+      const btn = e.target.closest('[data-cond]');
+      if (!btn) return;
+      stopSimPlayback();
+      state.simCond = btn.dataset.cond;
+      state.simStep = 3; // Jump straight to step 4 so they immediately see the effect
+      renderSimulator();
+    });
+
+    // =========================================================================
+    // PRIMER & MEAL STRIPS
+    // =========================================================================
+    document.getElementById('primerBar').addEventListener('click', () => {
+      const shell = document.getElementById('primerShell');
+      const collapsed = shell.classList.toggle('collapsed');
+      document.getElementById('primerToggleBtn').innerHTML = collapsed ? 'Uitklappen +' : 'Inklappen &minus;';
+    });
+
+    document.getElementById('demo1Switch').addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const mode = btn.dataset.mode;
+      document.querySelectorAll('#demo1Switch button').forEach(b => b.classList.toggle('active', b === btn));
+      if (mode === '100g') {
+        document.getElementById('d1PapBar').setAttribute('width', '166');
+        document.getElementById('d1PetBar').setAttribute('width', '147');
+        document.getElementById('d1PapSub').textContent = '100 gram';
+        document.getElementById('d1PetSub').textContent = '100 gram';
+        document.getElementById('d1PapVal').textContent = '150 mg';
+        document.getElementById('d1PetVal').textContent = '133 mg';
+        document.getElementById('d1AdhLine').setAttribute('opacity', '0');
+        document.getElementById('d1AdhTxt').setAttribute('opacity', '0');
+        document.getElementById('d1Caption').innerHTML = '<strong>Per 100g</strong> lijken peterselie en paprika bijna gelijk. Klik op <strong>1 portie</strong>: niemand eet 100g peterselie!';
+      } else {
+        document.getElementById('d1PapBar').setAttribute('width', '184');
+        document.getElementById('d1PetBar').setAttribute('width', '14');
+        document.getElementById('d1PapSub').textContent = '1 stuk (150g)';
+        document.getElementById('d1PetSub').textContent = 'handje (10g)';
+        document.getElementById('d1PapVal').textContent = '300% ADH';
+        document.getElementById('d1PetVal').textContent = '18% ADH';
+        document.getElementById('d1AdhLine').setAttribute('opacity', '1');
+        document.getElementById('d1AdhTxt').setAttribute('opacity', '1');
+        document.getElementById('d1Caption').innerHTML = '<strong>Per echte portie:</strong> 1 paprika levert 3× je dagdoel (ADH), terwijl een normaal bosje peterselie maar 18% geeft.';
+      }
+    });
+
+    document.getElementById('demo2Switch').addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const mode = btn.dataset.mode;
+      document.querySelectorAll('#demo2Switch button').forEach(b => b.classList.toggle('active', b === btn));
+      if (mode === 'k1') {
+        document.getElementById('d2InLabel').textContent = 'Spinazie';
+        document.getElementById('d2InSub').textContent = 'Vitamine K1';
+        document.getElementById('d2OutBar').setAttribute('y', '71');
+        document.getElementById('d2OutBar').setAttribute('height', '12');
+        document.getElementById('d2OutPct').textContent = '~20%';
+        document.getElementById('d2OutPct').setAttribute('fill', '#18181B');
+        document.getElementById('d2OutNote').textContent = 'Bandbreedte (hoger met vet)';
+        document.getElementById('d2Caption').innerHTML = 'K1 zit opgesloten in taaie bladcellen (~10–25% opname). <strong>K2</strong> zit al los in vet en gaat veel makkelijker door de darmwand.';
+      } else {
+        document.getElementById('d2InLabel').textContent = 'Natto (soja)';
+        document.getElementById('d2InSub').textContent = 'Vitamine K2';
+        document.getElementById('d2OutBar').setAttribute('y', '33');
+        document.getElementById('d2OutBar').setAttribute('height', '50');
+        document.getElementById('d2OutPct').textContent = '~90%';
+        document.getElementById('d2OutPct').setAttribute('fill', '#FFFFFF');
+        document.getElementById('d2OutNote').textContent = 'Bandbreedte ~80–95%';
+        document.getElementById('d2Caption').innerHTML = 'Gefermenteerde <strong>K2 (MK-7)</strong> gaat bijna zonder verlies door de darmwand. In de bakken zie je dit bij maatstaf <strong>3. Biobeschikbaarheid</strong>.';
+      }
+    });
+
+    document.getElementById('mealBar').addEventListener('click', () => {
+      const shell = document.getElementById('mealShell');
+      const collapsed = shell.classList.toggle('collapsed');
+      document.getElementById('mealToggleBtn').innerHTML = collapsed ? 'Openen +' : 'Inklappen &minus;';
+    });
+
+    function renderMealChips() {
+      const wrap = document.getElementById('mealChips');
+      wrap.innerHTML = MEAL_ITEMS.map(m => `
+        <button type="button" class="meal-chip ${m.isOil ? 'oil-chip' : ''} ${state.mealSelected.has(m.id) ? 'selected' : ''}" data-meal-id="${m.id}">
+          ${m.label}
+        </button>
+      `).join('');
+
+      const count = state.mealSelected.size;
+      const hasOil = state.mealSelected.has('olie');
+      const hasVeg = state.mealSelected.has('spinazie') || state.mealSelected.has('paprika');
+      const fb = document.getElementById('mealFeedback');
+      const barSum = document.getElementById('mealBarSummary');
+
+      if (count === 0) {
+        barSum.textContent = 'Klik aan wat je eet en zie live welke bakken vol raken (incl. effect van olijfolie)';
+        fb.firstElementChild.innerHTML = 'Kies 1 of meer producten hierboven om een live <strong>% dagdoel-balk</strong> boven elke vitamine-bak te zien.';
+      } else {
+        barSum.textContent = `${count} product${count > 1 ? 'en' : ''} geselecteerd — live dagdoel zichtbaar op elke bak`;
+        let tip = '';
+        if (hasVeg && !hasOil) tip = ' · <span style="color:#B45309;"><strong>Tip:</strong> voeg <em>olijfolie</em> toe voor de vet-taxi bij vitamine A &amp; K!</span>';
+        else if (hasVeg && hasOil) tip = ' · <span style="color:#15803D;"><strong>Vet-taxi actief:</strong> opname van vitamine A &amp; K uit je groente stijgt (~1,5×).</span>';
+        if (state.mealSelected.has('lever')) tip += ' · <span style="color:#B91C1C;"><strong>Let op UL:</strong> runderlever zit boven de bovengrens voor vitamine A.</span>';
+        fb.firstElementChild.innerHTML = `<strong>${count} geselecteerd</strong> — bekijk de gekleurde dag-meters op de bakken hieronder.${tip}`;
+      }
+    }
+
+    document.getElementById('mealChips').addEventListener('click', e => {
+      const btn = e.target.closest('[data-meal-id]');
+      if (!btn) return;
+      const id = btn.dataset.mealId;
+      if (state.mealSelected.has(id)) state.mealSelected.delete(id);
+      else state.mealSelected.add(id);
+      renderMealChips();
+      render();
+    });
+
+    document.getElementById('btnClearMeal').addEventListener('click', () => {
+      state.mealSelected.clear();
+      renderMealChips();
+      render();
+    });
+
+    function computeMealTotalForVitamin(vit) {
+      if (state.mealSelected.size === 0) return null;
+      const hasOil = state.mealSelected.has('olie');
+      let rawSum = 0, effSum = 0;
+      MEAL_ITEMS.forEach(m => {
+        if (!state.mealSelected.has(m.id)) return;
+        const val = m.nutrients[vit.id] || 0;
+        if (val > 0) {
+          rawSum += val;
+          let factor = 1;
+          if (m.hasCaroteneOrK1 && (vit.id === 'A' || vit.id === 'K')) factor = hasOil ? 0.75 : 0.45;
+          effSum += val * factor;
+        }
+      });
+      return { rawSum, pct: (rawSum / vit.adh) * 100, effPct: (effSum / vit.adh) * 100, exceedsUl: vit.ulNum && rawSum > vit.ulNum };
+    }
+
+    // =========================================================================
+    // METRICS, COLORS & SVG BINS
+    // =========================================================================
+    function computeMetrics(vit, item) {
+      const per100g = item.per100;
+      const portionAmount = (item.per100 * item.portion) / 100;
+      const adhPortion = (portionAmount / vit.adh) * 100;
+      const bioEffective = adhPortion * item.bio;
+      const per100kcal = item.kcal > 0 ? (item.per100 / item.kcal) * 100 : 0;
+      return { per100g, portionAmount, adhPortion, bioEffective, per100kcal };
+    }
+
+    function formatValue(val, metric, unit) {
+      if (metric === 'per100g' || metric === 'per100kcal') {
+        if (val >= 1000) return `${Math.round(val).toLocaleString('nl-NL')} ${unit}`;
+        if (val >= 10) return `${val.toFixed(0)} ${unit}`;
+        if (val >= 1) return `${val.toFixed(1)} ${unit}`;
+        return `${val.toFixed(2)} ${unit}`;
+      }
+      if (val >= 100) return `${Math.round(val)}%`;
+      if (val >= 10) return `${val.toFixed(0)}%`;
+      return `${val.toFixed(1)}%`;
+    }
+
+    function hexToRgb(hex) {
+      const num = parseInt(hex.replace('#', ''), 16);
+      return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+    }
+
+    function mixWithWhite(hex, ratio) {
+      const { r, g, b } = hexToRgb(hex);
+      return `rgb(${Math.round(r * ratio + 255 * (1 - ratio))}, ${Math.round(g * ratio + 255 * (1 - ratio))}, ${Math.round(b * ratio + 255 * (1 - ratio))})`;
+    }
+
+    function getLuminance(hex, ratio) {
+      const { r, g, b } = hexToRgb(hex);
+      return 0.2126 * ((r * ratio + 255 * (1 - ratio)) / 255) + 0.7152 * ((g * ratio + 255 * (1 - ratio)) / 255) + 0.0722 * ((b * ratio + 255 * (1 - ratio)) / 255);
+    }
+
+    function escapeXml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function buildBinSvgMarkup(vit, sortedItems, metric, idPrefix = '') {
+      const W = 280, H = 304, binX = 34, binY = 18, binW = 228, binH = 272;
+      const innerX = binX + 5, innerY = binY + 12, innerW = binW - 10, innerH = binH - 17;
+      const clipId = `clip-${idPrefix}${vit.id}`, glassGradId = `glass-${idPrefix}${vit.id}`;
+
+      const count = sortedItems.length;
+      let layersSvg = '';
+
+      if (count === 0) {
+        layersSvg = `<text x="${binX + binW / 2}" y="${binY + binH / 2}" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12.5" fill="#71717A">Geen bronnen voor dit filter</text>`;
+      } else {
+        const vals = sortedItems.map(e => Math.max(e.metrics[metric], 0.0001));
+        const maxVal = Math.max(...vals);
+        const weights = vals.map(v => {
+          const lin = v / maxVal;
+          const logR = Math.log10(1 + 9 * lin);
+          return 0.42 + 0.58 * (0.55 * logR + 0.45 * lin);
+        });
+        const totalWeight = weights.reduce((a, b) => a + b, 0);
+        let curY = innerY;
+        const gap = 2, availableH = innerH - gap * (count - 1);
+
+        sortedItems.forEach((entry, idx) => {
+          const h = (weights[idx] / totalWeight) * availableH;
+          const t = count === 1 ? 0.9 : 1 - (idx / (count - 1));
+          const colorStrength = 0.24 + t * 0.72;
+          const fillCol = mixWithWhite(vit.color, colorStrength);
+          const ghostCol = mixWithWhite(vit.color, 0.14);
+          const isBioMode = metric === 'bioEffective';
+          const bioFillW = Math.max(24, innerW * entry.item.bio);
+          const lum = isBioMode && entry.item.bio < 0.65 ? 0.85 : getLuminance(vit.color, colorStrength);
+          const textColor = lum < 0.54 ? '#FFFFFF' : '#18181B';
+          const subTextColor = lum < 0.54 ? 'rgba(255,255,255,0.84)' : 'rgba(24,24,27,0.68)';
+          const rankBg = lum < 0.54 ? 'rgba(255,255,255,0.22)' : 'rgba(24,24,27,0.09)';
+          const valStr = formatValue(entry.metrics[metric], metric, vit.unit);
+          const midY = curY + h / 2;
+          const badgeIcon = entry.item.drink ? `<path d="M0 -4 L3 -0.5 A4 4 0 1 1 -3 -0.5 Z" transform="translate(${innerX + innerW - 9}, ${midY - 8})" fill="${lum < 0.54 ? '#E0F2FE' : '#0284C7'}" opacity="0.9"/>` : '';
+          const showSub = h >= 37;
+          const nameY = showSub ? midY - 4 : midY + 4;
+          const subLabel = metric === 'per100g'
+            ? `Portie: ${entry.item.portionLabel}`
+            : metric === 'adhPortion'
+              ? `${entry.item.portionLabel} · ${formatValue(entry.metrics.per100g, 'per100g', vit.unit)}/100g`
+              : metric === 'bioEffective'
+                ? `Opname ~${entry.item.bioRange} van ${formatValue(entry.metrics.adhPortion, 'adhPortion', vit.unit)}`
+                : `${entry.item.kcal} kcal/100g`;
+          const displayName = entry.item.name.length > 20 ? entry.item.name.slice(0, 19) + '…' : entry.item.name;
+          const bgRects = isBioMode
+            ? `<rect x="${innerX}" y="${curY.toFixed(1)}" width="${innerW}" height="${h.toFixed(1)}" fill="${ghostCol}" rx="4" />
+               <rect x="${innerX}" y="${curY.toFixed(1)}" width="${bioFillW.toFixed(1)}" height="${h.toFixed(1)}" fill="${fillCol}" rx="4" />
+               <line x1="${(innerX + bioFillW).toFixed(1)}" y1="${(curY + 3).toFixed(1)}" x2="${(innerX + bioFillW).toFixed(1)}" y2="${(curY + h - 3).toFixed(1)}" stroke="rgba(24,24,27,0.28)" stroke-width="1" stroke-dasharray="2 2" />`
+            : `<rect x="${innerX}" y="${curY.toFixed(1)}" width="${innerW}" height="${h.toFixed(1)}" fill="${fillCol}" rx="4" />`;
+          const valColor = isBioMode && entry.item.bio < 0.82 ? '#18181B' : textColor;
+
+          layersSvg += `
+            <g class="svg-layer" data-vit="${vit.id}" data-item="${encodeURIComponent(entry.item.name)}">
+              ${bgRects}
+              <line x1="${innerX + 2}" y1="${(curY + 1).toFixed(1)}" x2="${innerX + innerW - 2}" y2="${(curY + 1).toFixed(1)}" stroke="rgba(255,255,255,0.35)" stroke-width="1" />
+              <rect x="${innerX + 7}" y="${(midY - 9).toFixed(1)}" width="18" height="18" rx="6" fill="${rankBg}" />
+              <text x="${innerX + 16}" y="${(midY + 3.5).toFixed(1)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="${textColor}">${idx + 1}</text>
+              <text x="${innerX + 31}" y="${nameY.toFixed(1)}" font-family="DM Sans, sans-serif" font-size="12" font-weight="600" fill="${textColor}">${escapeXml(displayName)}</text>
+              ${showSub ? `<text x="${innerX + 31}" y="${(midY + 10.5).toFixed(1)}" font-family="DM Sans, sans-serif" font-size="9.2" fill="${subTextColor}">${escapeXml(subLabel)}</text>` : ''}
+              <text x="${innerX + innerW - (entry.item.drink ? 18 : 8)}" y="${(midY + 4).toFixed(1)}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="${valColor}">${escapeXml(valStr)}</text>
+              ${badgeIcon}
+            </g>
+          `;
+          curY += h + gap;
+        });
+      }
+
+      let ticksSvg = '';
+      for (let i = 0; i <= 6; i++) {
+        const ty = innerY + (innerH / 6) * i;
+        const isMajor = i === 0 || i === 3 || i === 6;
+        ticksSvg += `<line x1="${binX - 4}" y1="${ty.toFixed(1)}" x2="${binX - 4 - (isMajor ? 10 : 5)}" y2="${ty.toFixed(1)}" stroke="#A1A1AA" stroke-width="${isMajor ? 1.4 : 1}" stroke-linecap="round" />`;
+        if (i === 0) ticksSvg += `<text x="${binX - 17}" y="${(ty + 3).toFixed(1)}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600" fill="#52525B">MAX</text>`;
+        if (i === 6) ticksSvg += `<text x="${binX - 17}" y="${(ty + 3).toFixed(1)}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#A1A1AA">MIN</text>`;
+      }
+
+      return `
+        <svg class="bin-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vitamine ${vit.code} bak">
+          <defs>
+            <clipPath id="${clipId}"><rect x="${innerX}" y="${innerY}" width="${innerW}" height="${innerH}" rx="10" /></clipPath>
+            <linearGradient id="${glassGradId}" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.42" />
+              <stop offset="10%" stop-color="#FFFFFF" stop-opacity="0.05" />
+              <stop offset="92%" stop-color="#18181B" stop-opacity="0.0" />
+              <stop offset="100%" stop-color="#18181B" stop-opacity="0.06" />
+            </linearGradient>
+          </defs>
+          ${ticksSvg}
+          <path d="M ${binX - 6} ${binY} L ${binX + binW + 6} ${binY} Q ${binX + binW} ${binY} ${binX + binW} ${binY + 9} L ${binX + binW} ${binY + binH - 14} Q ${binX + binW} ${binY + binH} ${binX + binW - 14} ${binY + binH} L ${binX + 14} ${binY + binH} Q ${binX} ${binY + binH} ${binX} ${binY + binH - 14} L ${binX} ${binY + 9} Q ${binX} ${binY} ${binX - 6} ${binY} Z"
+                fill="#FAF9F6" stroke="#D4D4D8" stroke-width="1.6" />
+          <g clip-path="url(#${clipId})">
+            ${layersSvg}
+            <rect x="${innerX}" y="${innerY}" width="${innerW}" height="${innerH}" fill="url(#${glassGradId})" pointer-events="none" />
+          </g>
+          <line x1="${binX - 5}" y1="${binY}" x2="${binX + binW + 5}" y2="${binY}" stroke="#A1A1AA" stroke-width="2.2" stroke-linecap="round" />
+          <ellipse cx="${binX + binW / 2}" cy="${binY + binH + 7}" rx="${binW * 0.44}" ry="3.5" fill="rgba(24,24,27,0.06)" />
+        </svg>
+      `;
+    }
+
+    function getFilteredVitamins() {
+      const q = state.search.trim().toLowerCase();
+      return VITAMINS
+        .filter(v => state.solubility === 'all' || v.solubility === state.solubility)
+        .filter(v => state.goal === 'all' || v.goals.includes(state.goal))
+        .map(vit => {
+          const vitMatches = !q || vit.name.toLowerCase().includes(q) || vit.code.toLowerCase().includes(q) || vit.chem.toLowerCase().includes(q) || vit.goalShort.toLowerCase().includes(q) || vit.role.toLowerCase().includes(q);
+          let items = vit.items.map(item => ({ item, metrics: computeMetrics(vit, item) }));
+          if (state.diet === 'vegan') items = items.filter(e => e.item.vegan);
+          else if (state.diet === 'drink') items = items.filter(e => e.item.drink);
+          if (q && !vitMatches) items = items.filter(e => e.item.name.toLowerCase().includes(q) || e.item.note.toLowerCase().includes(q));
+          items.sort((a, b) => b.metrics[state.metric] - a.metrics[state.metric]);
+          return { vit, items, vitMatches };
+        })
+        .filter(entry => {
+          if (q && !entry.vitMatches && entry.items.length === 0) return false;
+          if (state.diet !== 'all' && entry.items.length === 0) return false;
+          return true;
+        });
+    }
+
+    function render() {
+      const grid = document.getElementById('vitaminsGrid');
+      document.getElementById('metricDescription').innerHTML = METRICS[state.metric].desc;
+      document.getElementById('bioLegendItem').style.display = state.metric === 'bioEffective' ? 'inline-flex' : 'none';
+
+      const filtered = getFilteredVitamins();
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state"><p style="font-size:16px; font-weight:600; color:var(--ink); margin-bottom:6px;">Geen vitamine-bakken gevonden</p><p>Pas je zoekterm of filters aan.</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(({ vit, items }) => {
+        const solLabel = vit.solubility === 'fat' ? 'Vetoplosbaar' : 'Wateroplosbaar';
+        const svgMarkup = buildBinSvgMarkup(vit, items, state.metric);
+        const mealRes = computeMealTotalForVitamin(vit);
+        let mealHtml = '';
+        if (mealRes) {
+          const shownPct = state.metric === 'bioEffective' ? mealRes.effPct : mealRes.pct;
+          mealHtml = `
+            <div class="meal-meter">
+              <div class="meal-meter-top">
+                <span>Jouw test-maaltijd</span>
+                <span style="font-family:'JetBrains Mono',monospace; color:${mealRes.exceedsUl ? '#B91C1C' : vit.color};">${Math.round(shownPct)}% ${vit.normType}</span>
+              </div>
+              <div class="meal-track"><div class="meal-fill" style="width:${Math.min(100, shownPct)}%; background:${mealRes.exceedsUl ? '#DC2626' : vit.color};"></div></div>
+              ${mealRes.exceedsUl ? `<div class="meal-warn">Let op: boven bovengrens (${vit.ul})</div>` : ''}
+            </div>
+          `;
+        }
+        return `
+          <article class="vitamin-card" data-vit-card="${vit.id}">
+            <div class="card-top">
+              <div class="vit-heading">
+                <div class="vit-badge" style="background:${vit.color};">${vit.code}</div>
+                <div>
+                  <h2 class="vit-title">${vit.name}</h2>
+                  <div class="vit-goal-line">${vit.goalShort}</div>
+                  <div class="vit-chem">${vit.chem}</div>
+                </div>
+              </div>
+              <div class="pills-col">
+                <span class="solubility-pill ${vit.solubility}">${solLabel}</span>
+                ${vit.ulNum ? `<span class="ul-pill" title="Aanvaardbare bovengrens">UL: ${vit.ulNum.toLocaleString('nl-NL')} ${vit.unit}</span>` : ''}
+              </div>
+            </div>
+            ${mealHtml}
+            <div class="bin-svg-wrap">${svgMarkup}</div>
+            <div class="card-footer">
+              <span class="adh-tag">${vit.normType}: ${vit.adh} ${vit.unit}/dag</span>
+              <div class="card-footer-actions">
+                <button class="detail-link sim-jump" data-jump-sim="${vit.id}" type="button">Toon in lichaam &uarr;</button>
+                <button class="detail-link" data-open-modal="${vit.id}" type="button">Details &rarr;</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      attachLayerInteractions();
+    }
+
+    // =========================================================================
+    // TOOLTIP, MODAL & JUMP-TO-SIM
+    // =========================================================================
+    const tooltipEl = document.getElementById('tooltip');
+
+    function attachLayerInteractions() {
+      document.querySelectorAll('.svg-layer').forEach(layer => {
+        layer.addEventListener('mouseenter', e => {
+          const vit = VITAMINS.find(v => v.id === layer.dataset.vit);
+          const item = vit.items.find(i => i.name === decodeURIComponent(layer.dataset.item));
+          const m = computeMetrics(vit, item);
+          tooltipEl.innerHTML = `
+            <div class="tooltip-title"><span>${item.name}</span><span style="font-size:11px; opacity:0.75;">${item.drink ? 'Drank' : 'Voedsel'}</span></div>
+            <div style="font-size:11.5px; color:#A1A1AA;">${item.note}</div>
+            <div class="tooltip-grid">
+              <span>Per 100${item.drink ? 'ml' : 'g'}</span><span>${formatValue(m.per100g, 'per100g', vit.unit)}</span>
+              <span>Portie (${item.portionLabel})</span><span>${formatValue(m.adhPortion, 'adhPortion', vit.unit)} ${vit.normType}</span>
+              <span>Opname (${item.bioRange})</span><span>${formatValue(m.bioEffective, 'bioEffective', vit.unit)} eff.</span>
+              <span>Per 100 kcal (${item.kcal} kcal)</span><span>${formatValue(m.per100kcal, 'per100kcal', vit.unit)}</span>
+            </div>
+          `;
+          tooltipEl.classList.add('visible');
+          moveTooltip(e);
+        });
+        layer.addEventListener('mousemove', moveTooltip);
+        layer.addEventListener('mouseleave', () => tooltipEl.classList.remove('visible'));
+        layer.addEventListener('click', () => { tooltipEl.classList.remove('visible'); openModal(layer.dataset.vit); });
+      });
+
+      document.querySelectorAll('[data-open-modal]').forEach(btn => {
+        btn.addEventListener('click', () => openModal(btn.dataset.openModal));
+      });
+
+      document.querySelectorAll('[data-jump-sim]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          stopSimPlayback();
+          state.simVitId = btn.dataset.jumpSim;
+          state.simStep = 0;
+          state.simCond = 'ok';
+          document.getElementById('simShell').classList.remove('collapsed');
+          document.getElementById('simToggleBtn').innerHTML = 'Inklappen &minus;';
+          renderSimulator();
+          document.getElementById('simulator').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+    }
+
+    function moveTooltip(e) {
+      const pad = 14, rect = tooltipEl.getBoundingClientRect();
+      let x = e.clientX + pad, y = e.clientY + pad;
+      if (x + rect.width > window.innerWidth - 10) x = e.clientX - rect.width - pad;
+      if (y + rect.height > window.innerHeight - 10) y = e.clientY - rect.height - pad;
+      tooltipEl.style.left = `${x}px`;
+      tooltipEl.style.top = `${y}px`;
+    }
+
+    const modalBackdrop = document.getElementById('modalBackdrop');
+
+    function openModal(vitId) {
+      const vit = VITAMINS.find(v => v.id === vitId);
+      if (!vit) return;
+      document.getElementById('modalBadge').textContent = vit.code;
+      document.getElementById('modalBadge').style.background = vit.color;
+      document.getElementById('modalTitle').textContent = vit.name;
+      document.getElementById('modalGoal').textContent = vit.goalShort;
+      document.getElementById('modalChem').textContent = vit.chem;
+      document.getElementById('modalMeta').innerHTML = `
+        <div class="meta-box"><div class="meta-box-label">Dagdoel (${vit.normType})</div><div class="meta-box-val">${vit.adh} ${vit.unit} / dag (${vit.solubility === 'fat' ? 'Vetoplosbaar' : 'Wateroplosbaar'})</div></div>
+        <div class="meta-box"><div class="meta-box-label">Bovengrens (UL)</div><div class="meta-box-val">${vit.ul}</div></div>
+        <div class="meta-box"><div class="meta-box-label">Alledaagse rol</div><div class="meta-box-val" style="font-weight:500;">${vit.metaphor}</div></div>
+        <div class="meta-box"><div class="meta-box-label">Opname &amp; bereiding</div><div class="meta-box-val" style="font-weight:500;">${vit.tip}</div></div>
+      `;
+      const sorted = vit.items.map(item => ({ item, m: computeMetrics(vit, item) })).sort((a, b) => b.m[state.metric] - a.m[state.metric]);
+      const ak = state.metric;
+      document.getElementById('modalTable').innerHTML = `
+        <thead><tr>
+          <th>#</th><th>Voedsel / Drank</th><th>Portie</th>
+          <th class="num">Per 100g/ml</th><th class="num">% ${vit.normType}</th><th class="num">Opname eff.</th><th class="num">Per 100 kcal</th>
+        </tr></thead>
+        <tbody>
+          ${sorted.map(({ item, m }, idx) => `
+            <tr>
+              <td style="font-family:'JetBrains Mono',monospace; color:var(--ink-faint);">${idx + 1}</td>
+              <td><strong>${item.name}</strong>${item.drink ? '<span class="tag-mini drink">Drank</span>' : ''}${item.vegan ? '<span class="tag-mini vegan">Plantaardig</span>' : ''}<div style="font-size:11px; color:var(--ink-faint); margin-top:2px;">${item.note}</div></td>
+              <td style="white-space:nowrap; color:var(--ink-muted);">${item.portionLabel}</td>
+              <td class="num" style="${ak === 'per100g' ? 'font-weight:700; color:' + vit.color + ';' : ''}">${formatValue(m.per100g, 'per100g', vit.unit)}</td>
+              <td class="num" style="${ak === 'adhPortion' ? 'font-weight:700; color:' + vit.color + ';' : ''}">${formatValue(m.adhPortion, 'adhPortion', vit.unit)}</td>
+              <td class="num" style="${ak === 'bioEffective' ? 'font-weight:700; color:' + vit.color + ';' : ''}">${formatValue(m.bioEffective, 'bioEffective', vit.unit)} <span style="font-size:10px; color:var(--ink-faint);">(${item.bioRange})</span></td>
+              <td class="num" style="${ak === 'per100kcal' ? 'font-weight:700; color:' + vit.color + ';' : ''}">${formatValue(m.per100kcal, 'per100kcal', vit.unit)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      `;
+      document.getElementById('modalSources').innerHTML = `
+        <span style="font-size:12px; color:var(--ink-muted); font-weight:600;">Zelf verder lezen (onafhankelijke bronnen):</span>
+        <div class="modal-sources-links">
+          <a class="ext-pill" href="https://www.voedingscentrum.nl/encyclopedie/${vit.vcSlug}" target="_blank" rel="noopener noreferrer">Voedingscentrum (${vit.name}) &nearr;</a>
+          <a class="ext-pill" href="https://ods.od.nih.gov/factsheets/${vit.nihSlug}" target="_blank" rel="noopener noreferrer">NIH ODS Factsheet (EN) &nearr;</a>
+          <a class="ext-pill" href="https://nevo-online.rivm.nl/" target="_blank" rel="noopener noreferrer">RIVM NEVO-online &nearr;</a>
+        </div>
+      `;
+      modalBackdrop.classList.add('open');
+      modalBackdrop.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeModal() { modalBackdrop.classList.remove('open'); modalBackdrop.setAttribute('aria-hidden', 'true'); }
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    modalBackdrop.addEventListener('click', e => { if (e.target === modalBackdrop) closeModal(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+    // Controls
+    document.getElementById('metricControl').addEventListener('click', e => {
+      const btn = e.target.closest('.seg-btn'); if (!btn) return;
+      state.metric = btn.dataset.metric;
+      document.querySelectorAll('#metricControl .seg-btn').forEach(b => { b.classList.toggle('active', b === btn); b.setAttribute('aria-selected', b === btn ? 'true' : 'false'); });
+      render();
+    });
+    document.getElementById('goalControl').addEventListener('click', e => {
+      const btn = e.target.closest('.seg-btn'); if (!btn) return;
+      state.goal = btn.dataset.goal;
+      document.querySelectorAll('#goalControl .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+      render();
+    });
+    document.getElementById('solubilityControl').addEventListener('click', e => {
+      const btn = e.target.closest('.seg-btn'); if (!btn) return;
+      state.solubility = btn.dataset.sol;
+      document.querySelectorAll('#solubilityControl .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+      render();
+    });
+    document.getElementById('dietControl').addEventListener('click', e => {
+      const btn = e.target.closest('.seg-btn'); if (!btn) return;
+      state.diet = btn.dataset.diet;
+      document.querySelectorAll('#dietControl .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+      render();
+    });
+    document.getElementById('searchInput').addEventListener('input', e => { state.search = e.target.value; render(); });
+    document.getElementById('btnReset').addEventListener('click', () => {
+      state.metric = 'per100g'; state.goal = 'all'; state.solubility = 'all'; state.diet = 'all'; state.search = ''; state.mealSelected.clear();
+      document.getElementById('searchInput').value = '';
+      document.querySelectorAll('#metricControl .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.metric === 'per100g'));
+      document.querySelectorAll('#goalControl .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.goal === 'all'));
+      document.querySelectorAll('#solubilityControl .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.sol === 'all'));
+      document.querySelectorAll('#dietControl .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.diet === 'all'));
+      renderMealChips(); render();
+    });
+
+    // SVG Poster Export
+    document.getElementById('btnExportSvg').addEventListener('click', () => {
+      const filtered = getFilteredVitamins();
+      if (filtered.length === 0) return;
+      const cols = Math.min(4, filtered.length), rows = Math.ceil(filtered.length / cols);
+      const cardW = 310, cardH = 408, gapX = 24, gapY = 24, padX = 40, headerH = 110, footerH = 48;
+      const totalW = padX * 2 + cols * cardW + (cols - 1) * gapX;
+      const totalH = headerH + rows * cardH + (rows - 1) * gapY + footerH;
+
+      const cardsMarkup = filtered.map(({ vit, items }, idx) => {
+        const x = padX + (idx % cols) * (cardW + gapX);
+        const y = headerH + Math.floor(idx / cols) * (cardH + gapY);
+        const solLabel = vit.solubility === 'fat' ? 'Vetoplosbaar' : 'Wateroplosbaar';
+        const innerSvg = buildBinSvgMarkup(vit, items, state.metric, 'exp-').replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+        return `
+          <g transform="translate(${x}, ${y})">
+            <rect width="${cardW}" height="${cardH}" rx="18" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1.2" />
+            <rect x="16" y="16" width="36" height="36" rx="10" fill="${vit.color}" />
+            <text x="34" y="40" text-anchor="middle" font-family="Georgia, serif" font-size="17" font-weight="700" fill="#FFFFFF">${escapeXml(vit.code)}</text>
+            <text x="62" y="30" font-family="Georgia, serif" font-size="16" font-weight="700" fill="#18181B">${escapeXml(vit.name)}</text>
+            <text x="62" y="45" font-family="sans-serif" font-size="11" font-weight="600" fill="#52525B">${escapeXml(vit.goalShort)}</text>
+            <text x="62" y="58" font-family="sans-serif" font-size="9.5" fill="#71717A">${escapeXml(vit.chem)}</text>
+            <text x="${cardW - 16}" y="30" text-anchor="end" font-family="monospace" font-size="9.5" fill="#52525B">${solLabel}</text>
+            <g transform="translate(15, 66)">${innerSvg}</g>
+            <text x="18" y="${cardH - 14}" font-family="monospace" font-size="10" fill="#71717A">${vit.normType}: ${vit.adh} ${escapeXml(vit.unit)}/dag</text>
+          </g>
+        `;
+      }).join('');
+
+      const posterSvg = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${totalW}" height="${totalH}" viewBox="0 0 ${totalW} ${totalH}">
+  <rect width="100%" height="100%" fill="#F6F4EF" />
+  <text x="${padX}" y="50" font-family="Georgia, serif" font-size="32" font-weight="700" fill="#18181B">Vitamine Bakken — Voedsel &amp; Drank Gradatie</text>
+  <text x="${padX}" y="78" font-family="sans-serif" font-size="14" fill="#52525B">Maatstaf: ${escapeXml(METRICS[state.metric].label)} · 13 Essentiële Vitamines (Hoog → Laag)</text>
+  ${cardsMarkup}
+  <text x="${padX}" y="${totalH - 18}" font-family="sans-serif" font-size="11" fill="#71717A">Bronnen: RIVM NEVO-online · Voedingscentrum / Gezondheidsraad · EFSA · NIH ODS · USDA FoodData Central</text>
+</svg>`;
+      const blob = new Blob([posterSvg], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `vitamine-bakken-${state.metric}.svg`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    // =========================================================================
+    // VERSIE & LOGBOEK (pas dit blok aan bij elke nieuwe update)
+    // =========================================================================
+    const APP_VERSION = 'v1.1';
+    const CHANGELOG = [
+      {
+        version: 'v1.1',
+        date: '11 dec 2026',
+        title: 'Live op vitamientjes.ritchiebongers.nl + mobiel & logboek',
+        latest: true,
+        items: [
+          'Live gezet op subdomein vitamientjes.ritchiebongers.nl om samen te testen.',
+          'Versiebadge in de header en footer + dit interactieve logboek toegevoegd.',
+          'Mobiele weergave geoptimaliseerd: horizontaal swipebare vitamine-balk, grotere touch-knoppen en bescherming tegen horizontale overflow op smalle telefoonschermen.',
+          'Hover-tooltips op touchscreens uitgeschakeld zodat er geen zwevende kaders blijven hangen (tik op een bak voor alle details).'
+        ]
+      },
+      {
+        version: 'v1.0',
+        date: '10 dec 2026',
+        title: 'Eerste versie — Lichaam-Simulator & 13 Vitamine-Bakken',
+        latest: false,
+        items: [
+          'Interactieve 4-staps Lichaam-Simulator met SVG-organen, molecuulroute en optionele Nederlandse voice-over.',
+          '3 kernregels (vet- vs. wateroplosbaar, ADH/AI/UL, opname) en interactieve "Test je dagmenu"-balk.',
+          'Alle 13 essentiële vitamines met 4 maatstaven (per 100g, % ADH per portie, biobeschikbaarheid, per 100 kcal) en SVG-poster export.',
+          'Onafhankelijke bronnen toegevoegd (RIVM NEVO, Voedingscentrum, Gezondheidsraad, EFSA, NIH ODS, USDA).'
+        ]
+      }
+    ];
+
+    function initChangelog() {
+      const headerLabel = document.getElementById('headerVersionLabel');
+      const footerLabel = document.getElementById('footerVersionLabel');
+      const footerDate = document.getElementById('footerUpdatedDate');
+      const listEl = document.getElementById('changelogList');
+      const backdrop = document.getElementById('changelogBackdrop');
+      const closeBtn = document.getElementById('changelogClose');
+
+      if (headerLabel) headerLabel.textContent = APP_VERSION;
+      if (footerLabel) footerLabel.textContent = APP_VERSION;
+      if (footerDate && CHANGELOG[0]) footerDate.textContent = CHANGELOG[0].date;
+
+      if (listEl) {
+        listEl.innerHTML = CHANGELOG.map(entry => `
+          <article class="changelog-entry${entry.latest ? ' latest' : ''}">
+            <div class="changelog-head">
+              <div class="changelog-ver-group">
+                <span class="changelog-ver">${entry.version}</span>
+                ${entry.latest ? '<span class="changelog-tag">Huidige versie</span>' : ''}
+              </div>
+              <span class="changelog-date">${entry.date}</span>
+            </div>
+            <div class="changelog-title">${entry.title}</div>
+            <ul class="changelog-items">
+              ${entry.items.map(item => `<li>${item}</li>`).join('')}
+            </ul>
+          </article>
+        `).join('');
+      }
+
+      function openChangelog() {
+        backdrop.classList.add('open');
+        backdrop.setAttribute('aria-hidden', 'false');
+      }
+      function closeChangelog() {
+        backdrop.classList.remove('open');
+        backdrop.setAttribute('aria-hidden', 'true');
+      }
+
+      const openBtn = document.getElementById('btnOpenChangelog');
+      const footerBtn = document.getElementById('btnFooterChangelog');
+      if (openBtn) openBtn.addEventListener('click', openChangelog);
+      if (footerBtn) footerBtn.addEventListener('click', openChangelog);
+      if (closeBtn) closeBtn.addEventListener('click', closeChangelog);
+      if (backdrop) {
+        backdrop.addEventListener('click', e => {
+          if (e.target === backdrop) closeChangelog();
+        });
+      }
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && backdrop.classList.contains('open')) closeChangelog();
+      });
+    }
+
+    // Init
+    initChangelog();
+    renderSimulator();
+    renderMealChips();
+    render();
+  </script>
+</body>
+</html>

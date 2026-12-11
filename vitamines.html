@@ -636,7 +636,7 @@
 
     /* Grid */
     .grid-wrap { padding-bottom: 44px; }
-    .vitamins-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 20px; }
+    .vitamins-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); gap: 20px; }
 
     .vitamin-card {
       background: var(--surface);
@@ -766,12 +766,12 @@
     .sources-header h2 { font-family: 'Fraunces', Georgia, serif; font-size: 22px; font-weight: 600; margin-bottom: 4px; }
     .sources-header p { font-size: 13.5px; color: var(--ink-muted); max-width: 68ch; }
 
-    .method-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .method-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 14px; margin-bottom: 22px; }
     .method-box { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
     .method-box h3 { font-size: 13.5px; font-weight: 700; margin-bottom: 5px; color: var(--ink); }
     .method-box p { font-size: 12.5px; color: var(--ink-muted); line-height: 1.5; }
 
-    .sources-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+    .sources-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 12px; }
 
     .source-card {
       display: flex;
@@ -855,6 +855,158 @@
 
     .empty-state { grid-column: 1 / -1; text-align: center; padding: 56px 20px; background: var(--surface); border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); color: var(--ink-muted); }
 
+    /* Versiebadge, Footer & Logboek Modal */
+    .version-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid #BBF7D0;
+      background: #F0FDF4;
+      color: #166534;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+    .version-btn:hover { background: #DCFCE7; transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+    .version-dot { width: 7px; height: 7px; border-radius: 50%; background: #16A34A; flex-shrink: 0; }
+
+    .site-footer {
+      padding-bottom: 40px;
+    }
+    .site-footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+    .footer-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .footer-version-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: #F0FDF4;
+      border: 1px solid #BBF7D0;
+      color: #166534;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .footer-link-btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-pill);
+      padding: 6px 12px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .footer-link-btn:hover { background: var(--surface-subtle); }
+
+    .changelog-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .changelog-entry {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 17px;
+    }
+    .changelog-entry.latest {
+      border-color: #86EFAC;
+      background: #F7FEF9;
+    }
+    .changelog-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .changelog-ver-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .changelog-ver {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+    .changelog-entry.latest .changelog-ver {
+      background: #15803D;
+    }
+    .changelog-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #DCFCE7;
+      color: #166534;
+    }
+    .changelog-date {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--ink-faint);
+    }
+    .changelog-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .changelog-items {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      line-height: 1.55;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    @media (hover: none) {
+      .tooltip { display: none !important; }
+    }
+
     @media (max-width: 980px) {
       .sim-grid { grid-template-columns: 1fr; }
       .sim-stage { border-right: none; border-bottom: 1px solid var(--border); }
@@ -863,9 +1015,32 @@
     }
 
     @media (max-width: 640px) {
-      .container { padding-left: 16px; padding-right: 16px; }
+      .container { padding-left: 14px; padding-right: 14px; }
+      .page-header { padding-top: 20px; padding-bottom: 14px; gap: 12px; }
+      .header-actions { width: 100%; }
+      .btn, .version-btn { min-height: 38px; font-size: 12.5px; padding: 8px 12px; }
+      .sim-topbar { padding: 12px 14px; }
+      .sim-vit-strip {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding: 10px 14px;
+        gap: 6px;
+      }
+      .sim-vit-strip::-webkit-scrollbar { display: none; }
+      .sim-vit-btn { flex-shrink: 0; padding: 7px 12px; font-size: 12.5px; }
+      .sim-stage { padding: 12px 12px; }
+      .sim-story { padding: 14px 14px; gap: 12px; }
+      .player-card { padding: 13px 14px; }
       .step-tabs { grid-template-columns: repeat(2, 1fr); }
-      .modal, .sources-panel { padding: 18px; }
+      .ctrl-btn { min-height: 36px; padding: 7px 12px; }
+      .controls-panel { padding: 14px 14px; }
+      .search-input { width: 100%; min-width: 0; }
+      .meal-body { padding: 12px 14px 14px; }
+      .modal-backdrop { padding: 10px; }
+      .modal, .sources-panel { padding: 16px; border-radius: 18px; }
+      .site-footer-inner { padding: 14px 16px; }
     }
   </style>
 </head>
@@ -884,6 +1059,10 @@
       </p>
     </div>
     <div class="header-actions">
+      <button class="version-btn" id="btnOpenChangelog" type="button" title="Bekijk versiegeschiedenis en logboek">
+        <span class="version-dot"></span>
+        <span id="headerVersionLabel">v1.1</span> · Logboek
+      </button>
       <a class="btn" href="#bakken">Naar de 13 bakken &darr;</a>
       <a class="btn" href="#bronnen">Bronnen &darr;</a>
       <button class="btn btn-primary" id="btnExportSvg" type="button">
@@ -1302,6 +1481,34 @@
       </p>
     </div>
   </section>
+
+  <!-- FOOTER MET VERSIE & LOGBOEK -->
+  <footer class="container site-footer" aria-label="Versie en logboek">
+    <div class="site-footer-inner">
+      <div class="footer-meta">
+        <span class="footer-version-pill" id="footerVersionLabel">v1.1</span>
+        <span>Laatst bijgewerkt: <strong id="footerUpdatedDate">11 dec 2026</strong> · vitamientjes.ritchiebongers.nl</span>
+      </div>
+      <div class="footer-links">
+        <button class="footer-link-btn" id="btnFooterChangelog" type="button">Bekijk logboek</button>
+        <a class="footer-link-btn" href="https://github.com/GITBuurtvader/vitamines" target="_blank" rel="noopener noreferrer">GitHub &nearr;</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- LOGBOEK MODAL -->
+  <div class="modal-backdrop" id="changelogBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="changelogTitle">
+      <div class="modal-header">
+        <div>
+          <h2 class="vit-title" id="changelogTitle" style="font-size: 22px;">Logboek &amp; Versies</h2>
+          <div class="vit-goal-line" style="margin-top: 3px;">Overzicht van alle updates en verbeteringen voor testen op mobiel &amp; desktop</div>
+        </div>
+        <button class="modal-close" id="changelogClose" aria-label="Sluiten">&times;</button>
+      </div>
+      <div class="changelog-list" id="changelogList"></div>
+    </div>
+  </div>
 
   <!-- Tooltip & Modal -->
   <div class="tooltip" id="tooltip" role="tooltip"></div>
@@ -2840,7 +3047,93 @@
       URL.revokeObjectURL(url);
     });
 
+    // =========================================================================
+    // VERSIE & LOGBOEK (pas dit blok aan bij elke nieuwe update)
+    // =========================================================================
+    const APP_VERSION = 'v1.1';
+    const CHANGELOG = [
+      {
+        version: 'v1.1',
+        date: '11 dec 2026',
+        title: 'Live op vitamientjes.ritchiebongers.nl + mobiel & logboek',
+        latest: true,
+        items: [
+          'Live gezet op subdomein vitamientjes.ritchiebongers.nl om samen te testen.',
+          'Versiebadge in de header en footer + dit interactieve logboek toegevoegd.',
+          'Mobiele weergave geoptimaliseerd: horizontaal swipebare vitamine-balk, grotere touch-knoppen en bescherming tegen horizontale overflow op smalle telefoonschermen.',
+          'Hover-tooltips op touchscreens uitgeschakeld zodat er geen zwevende kaders blijven hangen (tik op een bak voor alle details).'
+        ]
+      },
+      {
+        version: 'v1.0',
+        date: '10 dec 2026',
+        title: 'Eerste versie — Lichaam-Simulator & 13 Vitamine-Bakken',
+        latest: false,
+        items: [
+          'Interactieve 4-staps Lichaam-Simulator met SVG-organen, molecuulroute en optionele Nederlandse voice-over.',
+          '3 kernregels (vet- vs. wateroplosbaar, ADH/AI/UL, opname) en interactieve "Test je dagmenu"-balk.',
+          'Alle 13 essentiële vitamines met 4 maatstaven (per 100g, % ADH per portie, biobeschikbaarheid, per 100 kcal) en SVG-poster export.',
+          'Onafhankelijke bronnen toegevoegd (RIVM NEVO, Voedingscentrum, Gezondheidsraad, EFSA, NIH ODS, USDA).'
+        ]
+      }
+    ];
+
+    function initChangelog() {
+      const headerLabel = document.getElementById('headerVersionLabel');
+      const footerLabel = document.getElementById('footerVersionLabel');
+      const footerDate = document.getElementById('footerUpdatedDate');
+      const listEl = document.getElementById('changelogList');
+      const backdrop = document.getElementById('changelogBackdrop');
+      const closeBtn = document.getElementById('changelogClose');
+
+      if (headerLabel) headerLabel.textContent = APP_VERSION;
+      if (footerLabel) footerLabel.textContent = APP_VERSION;
+      if (footerDate && CHANGELOG[0]) footerDate.textContent = CHANGELOG[0].date;
+
+      if (listEl) {
+        listEl.innerHTML = CHANGELOG.map(entry => `
+          <article class="changelog-entry${entry.latest ? ' latest' : ''}">
+            <div class="changelog-head">
+              <div class="changelog-ver-group">
+                <span class="changelog-ver">${entry.version}</span>
+                ${entry.latest ? '<span class="changelog-tag">Huidige versie</span>' : ''}
+              </div>
+              <span class="changelog-date">${entry.date}</span>
+            </div>
+            <div class="changelog-title">${entry.title}</div>
+            <ul class="changelog-items">
+              ${entry.items.map(item => `<li>${item}</li>`).join('')}
+            </ul>
+          </article>
+        `).join('');
+      }
+
+      function openChangelog() {
+        backdrop.classList.add('open');
+        backdrop.setAttribute('aria-hidden', 'false');
+      }
+      function closeChangelog() {
+        backdrop.classList.remove('open');
+        backdrop.setAttribute('aria-hidden', 'true');
+      }
+
+      const openBtn = document.getElementById('btnOpenChangelog');
+      const footerBtn = document.getElementById('btnFooterChangelog');
+      if (openBtn) openBtn.addEventListener('click', openChangelog);
+      if (footerBtn) footerBtn.addEventListener('click', openChangelog);
+      if (closeBtn) closeBtn.addEventListener('click', closeChangelog);
+      if (backdrop) {
+        backdrop.addEventListener('click', e => {
+          if (e.target === backdrop) closeChangelog();
+        });
+      }
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && backdrop.classList.contains('open')) closeChangelog();
+      });
+    }
+
     // Init
+    initChangelog();
     renderSimulator();
     renderMealChips();
     render();
