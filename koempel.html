@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Koempelkind · Interactief Prentenboek &amp; Smoeltjesboek</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .book-fold {
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        transparent 47.5%,
+        rgba(0, 0, 0, 0.22) 49.6%,
+        rgba(255, 255, 255, 0.14) 50%,
+        rgba(0, 0, 0, 0.18) 50.4%,
+        transparent 52.5%,
+        transparent 100%
+      );
+    }
+    .story-overlay-bg {
+      background: linear-gradient(
+        135deg,
+        rgba(250, 245, 232, 0.90) 0%,
+        rgba(250, 245, 232, 0.78) 65%,
+        rgba(250, 245, 232, 0.0) 100%
+      );
+      color: #2b2118;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div id="app" class="max-w-6xl mx-auto px-3 sm:px-5 py-4 space-y-4">
+
+    <!-- Header & Navigation Tabs -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-[var(--border)]">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">Koempelkind</h1>
+          <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">
+            Het verhaal van Opa Landa en de mijn van Geleen
+          </span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">
+          Live 16:9 prentenboek-preview · <span id="ready-counter" class="font-semibold text-[var(--foreground)]">1 / 17</span> spreads getekend · 21 vellen in het smoeltjesboek
+        </p>
+      </div>
+
+      <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" aria-label="Weergaven">
+        <button data-tab="book" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap">
+          Bladerboek
+        </button>
+        <button data-tab="flow" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap">
+          Flow-overzicht (17)
+        </button>
+        <button data-tab="smoeltjes" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap">
+          Smoeltjesboek (21)
+        </button>
+      </nav>
+    </header>
+
+    <!-- VIEW 1: BLADERBOEK -->
+    <section id="view-book" class="space-y-4">
+      <!-- Top Controls Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2">
+          <button id="prev-btn" class="px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:opacity-85 disabled:opacity-40 font-medium">
+            ← Vorige
+          </button>
+          <select id="spread-select" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] max-w-[230px] sm:max-w-xs text-xs">
+          </select>
+          <button id="next-btn" class="px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:opacity-85 disabled:opacity-40 font-medium">
+            Volgende →
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] cursor-pointer select-none">
+            <input id="toggle-text" type="checkbox" checked class="accent-[var(--primary)]" />
+            <span>Voorleestekst op plaat</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] cursor-pointer select-none">
+            <input id="toggle-fold" type="checkbox" checked class="accent-[var(--primary)]" />
+            <span>Boekvouw</span>
+          </label>
+          <button id="copy-notes-btn" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:opacity-85 font-medium">
+            Kopieer feedback
+          </button>
+        </div>
+      </div>
+
+      <!-- 16:9 Book Spread Stage -->
+      <div class="relative w-full aspect-[16/9] rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--card)] shadow-md">
+        <!-- Real generated spread image (auto-shown when available) -->
+        <img id="spread-img" src="" alt="" class="w-full h-full object-cover hidden cursor-zoom-in" />
+
+        <!-- Storyboard placeholder (shown until spread image exists) -->
+        <div id="spread-placeholder" class="w-full h-full p-4 sm:p-8 flex flex-col justify-between relative overflow-y-auto">
+          <div class="flex items-start justify-between gap-4">
+            <div class="space-y-1 max-w-2xl">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="ph-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[var(--background)] border border-[var(--border)]"></span>
+                <span id="ph-era" class="text-xs text-[var(--muted-foreground)]"></span>
+              </div>
+              <h2 id="ph-title" class="text-lg sm:text-2xl font-bold pt-1"></h2>
+              <p id="ph-twist" class="text-xs sm:text-sm text-[var(--muted-foreground)] italic"></p>
+            </div>
+            <div class="text-right shrink-0 hidden sm:block">
+              <span class="text-xs px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">
+                Wacht op beeld · <code id="ph-file" class="font-mono"></code>
+              </span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 my-3">
+            <div class="p-3 sm:p-4 rounded-lg bg-[var(--background)]/85 border border-[var(--border)] space-y-1.5">
+              <div class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Voorleestekst (Spoor 1)</div>
+              <blockquote id="ph-story" class="text-xs sm:text-sm leading-relaxed whitespace-pre-line font-serif"></blockquote>
+            </div>
+            <div class="p-3 sm:p-4 rounded-lg bg-[var(--background)]/85 border border-[var(--border)] space-y-1.5">
+              <div class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Beeldregie All-Out (Spoor 2)</div>
+              <p id="ph-visual" class="text-xs leading-relaxed text-[var(--foreground)]"></p>
+              <div class="pt-1 flex flex-wrap gap-1" id="ph-refs"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)]">
+            <span id="ph-dove"></span>
+            <span id="ph-flow"></span>
+          </div>
+        </div>
+
+        <!-- Text Overlay on Real Spread Image -->
+        <div id="story-overlay" class="hidden absolute top-0 left-0 w-full sm:w-[46%] p-4 sm:p-6 pointer-events-none story-overlay-bg rounded-br-2xl">
+          <div id="overlay-label" class="text-xs font-semibold uppercase tracking-wider opacity-70 mb-1"></div>
+          <p id="overlay-text" class="text-xs sm:text-sm md:text-base leading-relaxed whitespace-pre-line font-serif font-medium"></p>
+        </div>
+
+        <!-- Center Book Fold Overlay -->
+        <div id="book-fold-el" class="book-fold pointer-events-none absolute inset-0"></div>
+      </div>
+
+      <!-- Details & Review Panel underneath the spread -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <!-- Column 1: Story & Layers -->
+        <div class="md:col-span-2 p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h3 id="detail-heading" class="text-sm font-bold"></h3>
+            <span id="detail-status" class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)]"></span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+              <div class="font-semibold text-[var(--muted-foreground)]">Voorleestekst</div>
+              <p id="detail-story" class="whitespace-pre-line leading-relaxed"></p>
+            </div>
+            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-2">
+              <div>
+                <div class="font-semibold text-[var(--muted-foreground)]">Beeld, humor &amp; verborgen lagen</div>
+                <p id="detail-visual" class="leading-relaxed mt-0.5"></p>
+              </div>
+              <div class="pt-1 border-t border-[var(--border)]">
+                <span class="font-semibold text-[var(--muted-foreground)]">Duif: </span>
+                <span id="detail-dove"></span>
+              </div>
+              <div>
+                <span class="font-semibold text-[var(--muted-foreground)]">Overgang / flow: </span>
+                <span id="detail-flow"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <span class="text-[var(--muted-foreground)] font-medium">Gebruikte vellen:</span>
+            <div id="detail-refs" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Column 2: Review Checklist (Flow / Leuk / Diepte) -->
+        <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold">Beoordeling &amp; diepte-check</h3>
+            <span class="text-xs text-[var(--muted-foreground)]">Lokaal bewaard</span>
+          </div>
+
+          <div class="space-y-2 text-xs">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" id="chk-flow" class="accent-[var(--primary)]" />
+              <span>Loopt vloeiend over van vorige / naar volgende</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" id="chk-fun" class="accent-[var(--primary)]" />
+              <span>Leuk, speels en herkenbaar voor een kind</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" id="chk-depth" class="accent-[var(--primary)]" />
+              <span>Genoeg diepte, warmte &amp; betekenis</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" id="chk-approved" class="accent-[var(--primary)]" />
+              <span class="font-semibold">Plaat definitief akkoord</span>
+            </label>
+          </div>
+
+          <div class="space-y-1">
+            <label for="spread-note" class="text-xs text-[var(--muted-foreground)] block">Notitie / aanpassing voor deze spread:</label>
+            <textarea id="spread-note" rows="3" placeholder="Bijv. meer contrast, duif iets duidelijker, tekstvlak rustiger..." class="w-full p-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] resize-none"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini Filmstrip Navigation -->
+      <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+        <div class="text-xs text-[var(--muted-foreground)] mb-2 flex items-center justify-between">
+          <span>Snelle navigatie (gebruik ook ← en → toetsen)</span>
+          <span id="strip-progress"></span>
+        </div>
+        <div id="filmstrip" class="flex gap-2 overflow-x-auto pb-1"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: FLOW-OVERZICHT -->
+    <section id="view-flow" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold">Flow-overzicht · Alle 17 spreads naast elkaar</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Check het kleurverloop, het ritme tussen vroeger en nu, en klik op een spread om hem groot te openen.</p>
+        </div>
+        <div id="flow-stats" class="text-xs px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)]"></div>
+      </div>
+      <div id="flow-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- VIEW 3: SMOELTJESBOEK -->
+    <section id="view-smoeltjes" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold">Smoeltjesboek · De familie &amp; plekken van Koempelkind</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Alle 18 personagevellen en 3 plekvellen uit de beeldbibliotheek. Klik op een afbeelding om in te zoomen, of op een spread-tag om direct naar die pagina te springen.</p>
+        </div>
+        <div class="flex gap-1.5 flex-wrap text-xs" id="smoeltjes-filters">
+          <button data-cat="all" class="cat-btn px-2.5 py-1 rounded-lg border font-medium">Alles (21)</button>
+          <button data-cat="wortels" class="cat-btn px-2.5 py-1 rounded-lg border font-medium">Wortels</button>
+          <button data-cat="opa-oma" class="cat-btn px-2.5 py-1 rounded-lg border font-medium">Opa, Oma &amp; Teun</button>
+          <button data-cat="familie" class="cat-btn px-2.5 py-1 rounded-lg border font-medium">Imme &amp; Familie</button>
+          <button data-cat="plekken" class="cat-btn px-2.5 py-1 rounded-lg border font-medium">Plekken</button>
+        </div>
+      </div>
+      <div id="smoeltjes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox" class="hidden fixed inset-0 z-50 bg-black/80 p-4 flex items-center justify-center" role="dialog" aria-modal="true">
+    <div class="relative max-w-5xl w-full bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-4 py-2.5 border-b border-[var(--border)] text-xs">
+        <span id="lb-title" class="font-bold"></span>
+        <button id="lb-close" class="px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] hover:opacity-80">Sluiten (Esc)</button>
+      </div>
+      <div class="p-2 sm:p-4 bg-[var(--background)] flex items-center justify-center max-h-[82vh] overflow-auto">
+        <img id="lb-img" src="" alt="" class="max-w-full max-h-[76vh] object-contain rounded-lg" />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Detect base path automatically: works both in Artifact Preview (./assets/) and inside Repo (./spreads/ & ./laptopmap/Beeldbibliotheek/)
+    const IS_REPO_LOCAL = window.location.pathname.includes('koempelkind-boek.html');
+    const SPREAD_BASE = IS_REPO_LOCAL ? './spreads/' : './assets/spreads/';
+    const BIB_BASE = IS_REPO_LOCAL ? './laptopmap/Beeldbibliotheek/' : './assets/bib/';
+
+    const SPREADS = [
+      {
+        id: 0,
+        code: 'Intro',
+        file: '00-intro.jpg',
+        title: 'Ergens in het zuiden',
+        era: 'Tijdloos · Gouden namiddag',
+        moodColor: '#d9a441',
+        twist: 'Vogelvlucht-panorama (wijd → dichtbij, nog zonder namen)',
+        story: 'Helemaal in het zuiden, tussen groene heuvels, ligt een bijzondere wijk.\nDe huizen staan er schouder aan schouder, warm en rood van baksteen.\nEn als je heel hoog vliegt, zie je iets geks:\nalle straten buigen samen als een grote halve zon.\nFladder, fladder — hoog in de lucht kijkt een duif naar beneden.\nKijk, daar om de hoek komen twee bekende schaduwen aan…',
+        visual: 'Warm gouden namiddaglicht over heel Lindenheuvel: halve cirkel van straten als spaken rond de kerk aan de Bloemenmarkt, rode blokken van 2–4 huizen, tuintjes vol leven, waslijnen en fietsende buren. Helemaal klein beneden op een stoepje stappen Opa Landa (bruine jas) en Imme (felgele regenjas) de bocht om.',
+        dove: 'Hoog op de voorgrond rechtsboven in de lucht, neerkijkend over de wijk.',
+        flow: 'Zoomt vanuit de vogelvlucht direct in op Opa Landa & Imme op Spread 1.',
+        refs: ['L-Lindenheuvel-huizen.jpg', 'L-Kerk-Lindenheuvel.jpg', 'P-OpaHub-buiten.jpeg']
+      },
+      {
+        id: 1,
+        code: 'Spread 1',
+        file: '01-halve-zon.jpg',
+        title: 'De halve zon',
+        era: 'Jaren ’90 · Immes kindertijd',
+        moodColor: '#e09f3e',
+        twist: 'Ingezoomd op straatniveau · balansspel op een scheve stoeptegel',
+        story: 'Hmm-hm-hmm, hm-hm-hmm…\nOpa Landa neuriet weer zijn liedje zonder woorden.\nTik, tik, tik — daar stapt kleine Imme naast hem de bocht om.\n"Kijk eens goed, Imme," zegt Opa.\n"Onze straten buigen als een halve zon. Daar begon het allemaal."',
+        visual: 'De zon schijnt heerlijk, maar Imme draagt eigenwijs haar gele regenjas en rode laarsjes ("Imme doon!") en balanceert over een scheve tegel — Opa stapt met een knipoog precies zo mee. Op de achtergrond zwaait een buurvrouw naar Opa, een duivenhok in een zijtuin, kerkspits, Mauritspark en zacht stoompluimpje van de chemie.',
+        dove: 'Zit op een bakstenen schoorsteen en kijkt mee.',
+        flow: 'Rechterrand buigt uit in een wijd groen weiland → loopt naadloos over in Spread 2.',
+        refs: ['P-OpaHub-buiten.jpeg', 'P-Imme-klein-buiten.jpg', 'L-Lindenheuvel-huizen.jpg']
+      },
+      {
+        id: 2,
+        code: 'Spread 2',
+        file: '02-onder-het-gras.jpg',
+        title: 'Onder het gras van vroeger',
+        era: 'Rond 1900 · Oud-Geleen',
+        moodColor: '#7a9a5b',
+        twist: 'Verticale doorsnede · boven het stille boerendorp, onder de glinsterende kolen',
+        story: '"Was onze wijk er altijd al?" vraagt Imme.\nOpa schudt zijn hoofd.\nVroeger was het hier stil. Alleen gras, koeien en wind.\nTot iemand diep onder de weilanden iets vond wat glinsterde in het donker:\nzwarte stenen die konden branden.',
+        visual: 'Boven het gras: witte Zuid-Limburgse boerderijtjes, paard en kar, grazende koeien (één nieuwsgierige koe kijkt de lezer aan), oude dorpskerk, en rechts al één rood-wit landmeterspaaltje (1911–1915). Onder het gras: aardlagen, boomwortels, fossiele varenblaadjes, een nieuwsgierig molletje en diepe zwarte kolenlagen met gouden glinsteringen.',
+        dove: 'Vliegt hoog door de stille lucht.',
+        flow: 'Het landmeterspaaltje rechts kondigt de grote verandering op Spread 3 aan.',
+        refs: ['L-Lindenheuvel-huizen.jpg']
+      },
+      {
+        id: 3,
+        code: 'Spread 3',
+        file: '03-grote-mijn.jpg',
+        title: 'De grote mijn en mensen van overal',
+        era: '1926–1930 · Opening Staatsmijn Maurits',
+        moodColor: '#c97a40',
+        twist: 'Bruisende kijkplaat · mensen van heinde en ver + echte betonnen schachttorens',
+        story: 'Tsjoeke-tsjoek! Toet-toet!\nStaatsmijn Maurits ging open, en van alle kanten kwamen de mensen.\nZe spraken niet allemaal dezelfde taal — maar handen snappen elkaar meteen.\nSteen voor steen, straat na straat, schouder aan schouder.',
+        visual: 'Links een stoomtrein, oude werkbus en handkarren; nieuwkomers uit Limburg, het noorden, Slovenië (met tamburica), Italië, Polen en Duitsland. Twee mannen gebaren druk terwijl een kat op een koffer zit; twee kinderen rennen al zonder woorden achter een hoepel aan. Achterin het sobere gezellenhuis (vooruitwijzing naar Teun) en op de horizon Staatsmijn Maurits met de echte betonnen schachttorens.',
+        dove: 'Zit op een houten kruiwagen.',
+        flow: 'Van de grote stroom nieuwkomers zoomen we op Spread 4 in op één man: overgrootopa Nic.',
+        refs: ['L-Lindenheuvel-huizen.jpg', 'P-Nic-jong.jpg']
+      },
+      {
+        id: 4,
+        code: 'Spread 4',
+        file: '04-nic-grevenbicht.jpg',
+        title: 'Overgrootopa Nic uit Grevenbicht',
+        era: 'Jaren ’40 / ’50 · Mijn + steenhouwerij',
+        moodColor: '#b87d4b',
+        twist: 'Dubbele werkdagen · kolenstofrandjes én wit steenstof · boterhammen op de fiets',
+        story: 'Ook overgrootopa Nic kwam naar Geleen, helemaal uit Grevenbicht.\nEerst de mijn in, dertig jaar lang — en tussendoor ook nog bij de steenhouwerij.\nTring-tring! Tussen de middag renden zijn jongens snel naar buiten.\nTouwtje erom, knoopje erin: vaders boterhammen achter op de fiets.',
+        visual: 'Links doorkijkje langs populieren en de Maas (jonge Nic met koffertje). Midden/rechts: volwassen Nic op klompen naast zijn zwarte fiets, met kolenstofrandjes om zijn ogen én wit steenstof op zijn mouwen. Jonge Hub en zijn broers sjorren lachend een dik pak boterhammen op de bagagedrager (één steekt stiekem een appel erbij). Duivenhok en klein kruisje bij de deur; lange schaduwen en late klok op de kerktoren.',
+        dove: 'Bij Nics houten duivenhok vol witte en grijze duiven.',
+        flow: 'Rechts loopt de straat richting de mijnpoort en schacht van Spread 5.',
+        refs: ['P-Nic-jong.jpg', 'P-Nic-mijnwerker.jpg', 'P-Hub-jongen.jpg']
+      },
+      {
+        id: 5,
+        code: 'Spread 5',
+        file: '05-onder-de-grond.jpg',
+        title: 'Diep onder de grond',
+        era: 'Jaren ’40 / ’50 · Ondergronds in de Maurits',
+        moodColor: '#3d4c63',
+        twist: 'Tweeluik deel 1 (80% ondergronds, één verlicht raampje langs de bovenrand)',
+        story: 'Kloenk. De lift zakte diep de donkere aarde in.\nKlok, klok, klok — tegen het dak kloppen om te horen of alles stil bleef.\nBeneden was geen zon, alleen kleine lampjes en mannen die blind op elkaar vertrouwden.\n"Glück auf," zeiden ze zacht. "Kom goed weer boven."',
+        visual: 'Links zakt de kooi door een rechte verticale schacht (bovenin glimp van het lampenlokaal). In een lage pijler werken Nic en collega’s schouder aan schouder — één klopt met een vaarstek tegen het dak, Nic reikt glimlachend een drinkfles aan. In een nis staat Sint-Barbara met kaarsjes en bloemen; op een balk gluurt een muisje naar een boterhamtrommel.',
+        dove: 'Bovenaan bij het kleine verlichte raampje van het huis in de avondhemel.',
+        flow: 'Spiegelbeeld-tweeluik: rechts klimt het warme lampenlicht omhoog naar Spread 6.',
+        refs: ['P-Nic-mijnwerker.jpg', 'L-Lindenheuvel-huizen.jpg']
+      },
+      {
+        id: 6,
+        code: 'Spread 6',
+        file: '06-lichtje-bij-bib.jpg',
+        title: 'Het lichtje thuis bij Bib',
+        era: 'Jaren ’40 / ’50 · Avondschemering',
+        moodColor: '#c87f3a',
+        twist: 'Tweeluik deel 2 (spiegelbeeld van Spread 5: 80% bovengronds poppenhuis)',
+        story: 'Boven de grond wachtte overgrootoma Bib, met een lichtje achter het raam.\nVan buiten een pittige tante — hup, mouwen opstropen!\nVan binnen een hart zo groot als de hele straat,\nen een deur die altijd op een kiertje stond.',
+        visual: 'Warme poppenhuis-doorsnede van het huis van Nic en Bib, met langs de onderrand nog een smal donker strookje met gloeiende mijnlampjes. Bib staat pittig met één hand in de zij tegen een jongen met modderschoenen terwijl ze met haar andere hand bij de achterdeur een dampend bord eten aan een buurvrouw geeft. Nette kleren klaar over een stoel, feestjurk aan de kapstok; Nic stapt thuis binnen en schiet in zijn klompen.',
+        dove: 'Zit op de vensterbank buiten, precies in het schijnsel van het raamlichtje.',
+        flow: 'Van de warme keuken gaan we op Spread 7 een laagje dieper: onder de houten vloer…',
+        refs: ['P-Bib-jong.jpg', 'P-Nic-mijnwerker.jpg', 'L-Lindenheuvel-huizen.jpg']
+      },
+      {
+        id: 7,
+        code: 'Spread 7',
+        file: '07-varken-onder-huis.jpg',
+        title: 'Een varken onder het huis',
+        era: 'Jaren ’40 · Oorlogstijd',
+        moodColor: '#7c6f5b',
+        twist: 'Kijk-door-de-vloer-geheim · het varken en het snuffelende hondje',
+        story: 'Knor… knor… sst!\nIn een schrale tijd, toen de kasten bijna leeg waren,\nverstopte overgrootopa Nic zomaar een varken onder het huis.\nBinnen één week had de hele straat gegeten. En niemand ging met honger naar bed.',
+        visual: 'De houten vloer is als een luikje opengesneden: onder het huis knabbelt een onschuldig roze varken op een wortelschil. Buiten snuffelt een nieuwsgierig buurthondje bij het kelderrooster. Links komen buren met lege schalen naar Nic (op klompen) bij de achterdeur; rechts lopen ze stralend weg met dampende pannen. Op Nics eigen tafel staat precies genoeg. Ver weg op de mistige Maas een piepklein roeibootje (smokkel-knipoog).',
+        dove: 'Zit boven op het kelderrooster alsof hij van niets weet.',
+        flow: 'Dezelfde gulheid en open deur keert terug op Spread 8 — nu voor één eenzame jongen.',
+        refs: ['P-Nic-mijnwerker.jpg', 'P-Bib-jong.jpg', 'L-Lindenheuvel-huizen.jpg']
+      },
+      {
+        id: 8,
+        code: 'Spread 8',
+        file: '08-stoel-voor-teun.jpg',
+        title: 'Een stoel erbij voor Teun',
+        era: 'Jaren ’50 · Vrijgezellenhuis → thuis bij Nic & Bib',
+        moodColor: '#5d7b93',
+        twist: 'Kleurcontrast over de vouw: links koel en stil → rechts warm en vol',
+        story: 'Op een avond zag de jonge Opa Landa een jongen helemaal alleen: Teun.\n"Mam," vroeg hij aan Bib, "we wonen wel met z’n zessen, maar er is toch plaats?"\nSchuif, schuif, schuif — iedereen schoof een stukje op.\nZo kreeg Opa Landa er een broer bij, en de familie een lieve ome Teun.',
+        visual: 'Links (koel blauwgrijs): jonge Teun Aqualini (slank, Italiaans, klein ankertje op zijn hand) zit alleen aan een lege tafel in het stille vrijgezellenhuis terwijl jonge Hub buiten omhoog kijkt. Rechts (warm goud): zes mensen aan tafel (Nic met klompen onder tafel, Bib met extra dampend bord, Hub schuift een stoel bij, broer trekt grappig zijn ellebogen in) — en middenin straalt Teun.',
+        dove: 'Vliegt links weg van het koude raam, precies over de boekvouw heen naar het warme raam rechts.',
+        flow: 'De kinderen groeien op: op Spread 9 gaan we naar buiten in de sneeuw en ’s avonds de danszaal in.',
+        refs: ['P-Teun-jong.jpg', 'P-Bib-jong.jpg', 'P-Hub-jongen.jpg']
+      },
+      {
+        id: 9,
+        code: 'Spread 9',
+        file: '09-steenberg-dansen.jpg',
+        title: 'Sneeuw op de steenberg en dansen in de zaal',
+        era: 'Jaren ’50 / ’60 · Wintermiddag & Volkshuis',
+        moodColor: '#c98a3d',
+        twist: 'Diagonale splitsing: frisse wintermiddag linksboven → gouden dansavond rechtsonder',
+        story: 'Roetsj! — door de dikke sneeuw, recht van de grote steenberg af!\nRode wangen, koude neuzen; de zorgen bleven bij de grote mensen.\nEn ’s avonds klonk er muziek uit het Volkshuis: tsjing, boem, zwieeer!\nDaar op de dansvloer zag Opa Landa zijn Oma Landa — en liet haar niet meer los.',
+        visual: 'Linksboven: kinderen suizen op sleeën van de besneeuwde steenberg (eentje rolt met muts over zijn ogen de sneeuw in; voetbal onderaan). Rechtsonder: warme gouden danszaal met harmonie-muzikanten; jonge Opa Landa zwiert vol charme met slanke jonge Oma Landa, die met een grappig jaloers wenkbrauwtje naar giechelende meisjes loert. Bib praat vrolijk in haar mooiste jurk; buiten door een klein raampje het stille lichtje waar Nic thuis bleef.',
+        dove: 'Zit op een besneeuwde lantaarnpaal voor het Volkshuis en kijkt naar binnen.',
+        flow: 'Van het feestelijke ritme valt op Spread 10 plotseling de stilte van 1967.',
+        refs: ['P-Hub-bouwer.jpg', 'P-OmaCily-jong.jpg', 'P-Bib-jong.jpg']
+      },
+      {
+        id: 10,
+        code: 'Spread 10',
+        file: '10-mijn-gaat-dicht.jpg',
+        title: 'De mijn gaat dicht',
+        era: '1967 · Sluiting Staatsmijn Maurits',
+        moodColor: '#8d6b7d',
+        twist: 'Breed avondpanorama · links wat stopt (stilte), rechts wat doorgaat (warm licht)',
+        story: 'Op een dag werd het stil.\nGeen kloenk, geen klok-klok, geen rook meer boven de akkers.\nStaatsmijn Maurits ging dicht — en in de straat was iedereen even boos en stil.\nMaar wat de mensen samen hadden opgebouwd, bleef gewoon staan.',
+        visual: 'Links: de echte betonnen schachttorens van Staatsmijn Maurits staan stil tegen een roze-paarse avondlucht; bezorgde/boze buren bij een opgevouwen krant. Midden: oudere Nic (grijs tweed hoedje, klompen, witte helm onder de arm) kijkt één keer rustig om. Rechts: de huizen van Lindenheuvel gloeien warm, kinderen spelen bij het Mijnwerkersmonument, en op de horizon twinkelen de eerste lichtjes van de chemie (DSM/Chemelot).',
+        dove: 'Vliegt van links over Nics hoedje heen naar rechts richting de bouwplaats.',
+        flow: 'De beweging naar rechts leidt direct naar de nieuwe bouwlust op Spread 11.',
+        refs: ['P-Nic-oud.jpg', 'L-Lindenheuvel-huizen.jpg', 'L-Kerk-Lindenheuvel.jpg']
+      },
+      {
+        id: 11,
+        code: 'Spread 11',
+        file: '11-verder-bouwen.jpg',
+        title: 'Steen voor steen verder bouwen',
+        era: 'Jaren ’70 · Vader en zoon op de bouw',
+        moodColor: '#c96f3b',
+        twist: 'Volle beweging omhoog · vader Nic en zoon Hub schouder aan schouder',
+        story: 'Krak, klets, tik-tik!\nOpa Landa ging niet de mijn in, maar stilzitten deed hij nooit.\nMet zijn sterke armen metselde hij huizen en garages voor mensen in de buurt.\nEn overgrootopa Nic? Die stond lachend naast hem — steen voor steen, schouder aan schouder.',
+        visual: 'Jonge Opa Landa als bouwer (olijfgroen hemd, sterke armen, duimstok, horloge, troffel) metselt lachend een rode muur; pal naast hem geeft oudere Nic (tweed hoedje én klompen) trots de volgende steen aan. Buurvrouw met koffie, drie buurtkinderen op een stapel stenen (eentje met een veel te grote werkhandschoen die aanwijzingen geeft), jaren-’70 auto.',
+        dove: 'Zit op de pas gemetselde muur en inspecteert het werk streng.',
+        flow: 'Rechts vloeit het verse metselwerk over in de bakstenen gevel van Opa en Oma Landa’s huis (Spread 12).',
+        refs: ['P-Hub-bouwer.jpg', 'P-Nic-oud.jpg', 'L-Lindenheuvel-huizen.jpg']
+      },
+      {
+        id: 12,
+        code: 'Spread 12',
+        file: '12-sleutel-sleutel.jpg',
+        title: '"Sleu-tel, sleu-tel!"',
+        era: 'Jaren ’90 · Terug in de tegenwoordige tijd',
+        moodColor: '#d99b38',
+        twist: 'Speelse dwarsdoorsnede door de voordeurmuur — links buiten, rechts binnen',
+        story: 'En elke keer als Imme bij dat bakstenen huis aanbelt — omdat ze natuurlijk geen sleutel bij zich heeft —\nTring!\nDan klinkt er van binnenuit meteen een gek, bekend wijsje:\n"Sleu-tel, sleu-tel!"\nDe deur zwaait open, en daar staat Opa Landa met zijn breedste lach.',
+        visual: 'Links op de stoep: kleine Imme op haar tenen bij de ronde drukbel met lege handjes en een grinnik. Rechts binnen in de gang (achter de houten deur met kleine ruitjes): Opa Landa in zijn geruite hemd met bril en horloge komt zingend met een knipoog naar de deurkruk. Achter hem Oma Landa met warme lach en geurspoor uit de keuken, plus een eerste glimp van de donkere bakstenen binnenmuur en witte balken.',
+        dove: 'Kijkt vanaf het tuinhekje nieuwsgierig mee.',
+        flow: 'De voordeur zwaait open — op Spread 13 stappen we de volle, warme zondagse kamer binnen.',
+        refs: ['P-Imme-klein-buiten.jpg', 'P-OpaHub-binnen.jpg', 'P-OmaCily.jpg']
+      },
+      {
+        id: 13,
+        code: 'Spread 13',
+        file: '13-zondagse-tafel.jpg',
+        title: 'Spiegeleitjes en de zondagse tafel',
+        era: 'Jaren ’90 · Alle 9 familieleden op hun echte plek',
+        moodColor: '#d48a2f',
+        twist: 'Schuin van boven in Oma’s echte kamer — de familie vormt samen de halve zon',
+        story: 'Ssssss! ’s Ochtends vroeg bakt Oma Landa spiegeleitjes met echte boter.\nEn op zondag ruikt het hele huis naar zoervleis, spruitjes en aardappelkroketjes.\nKling-klang! Borden, vorken, verhalen en gelach.\nIedereen schuift aan — schouder aan schouder, want aan deze tafel is altijd plaats.',
+        visual: 'Oma’s exacte kamer (bakstenen muren, witte balken, kroonluchter, vitrinekast met servies en landschapjes, kookboekje). Exacte 9-persoons indeling: Opa Landa aan de kop; links van Opa: Oma Landa → oudere broer (donkerblond, blauwe ogen) → Imme (bungelend sokvoetje); rechts van Opa: tante → Ome Teun (zwart-witte pet, ankertattoo) → vader (kaal, grijs/groene ogen) → moeder; tegenover Opa: jongste broer (met jaren-’90 matje!).',
+        dove: 'Gluurt buiten vanaf de vensterbank gezellig naar binnen.',
+        flow: 'Dezelfde kamer keert op Spread 15 terug — eerst zien we op Spread 14 de jaren voorbijglijden.',
+        refs: ['L-Huis-OmaCily-binnen.jpg', 'P-OpaHub-binnen.jpg', 'P-Familie-ouders-tante.jpg', 'P-Familie-broers-kind.jpg', 'P-Teun-oud.jpg']
+      },
+      {
+        id: 14,
+        code: 'Spread 14',
+        file: '14-imme-groeit-uit.jpg',
+        title: 'Imme groeit uit en blijft terugkomen',
+        era: 'Jaren 2000 → 2020s · Tijdlijn van links naar rechts',
+        moodColor: '#8ba868',
+        twist: 'Vloeiende tijdlijn zonder jaartallen — van klein fietsje naar eigen huis aan de andere kant van Geleen',
+        story: 'De jaren draaien door, net als de wielen van een fiets.\nZoefff! Imme wordt groter — ze vliegt door de straten en groeit het kleine huis uit.\nZe verhuist naar de andere kant van Geleen, met een eigen plek en nieuwe dromen.\nMaar het pad terug naar Lindenheuvel? Dat weet ze blind te vinden.',
+        visual: 'Links: kleine Imme op haar fietsje terwijl Opa trots het zadel loslaat; de jonge, energieke zwarte familiehond (Landseer × Berner Sennen, rood tuigje) rent blij mee. Midden: jongvolwassen Imme (schuin van achteren) fietst richting school/werk met subtiel een geodriehoek en passer in haar fietstas; Chemelot in de verte. Rechts: eigen huis met haar vriend, wijzend terug richting de bocht naar Lindenheuvel.',
+        dove: 'Vliegt hoog mee van links naar rechts over heel Geleen.',
+        flow: 'De jaren zijn verstreken — op Spread 15 keren we terug in Oma Landa’s vertrouwde kamer.',
+        refs: ['P-Imme-klein-buiten.jpg', 'P-OpaHub-buiten.jpeg', 'P-Familiehond.jpg']
+      },
+      {
+        id: 15,
+        code: 'Spread 15',
+        file: '15-stille-stoelen.jpg',
+        title: 'Stille stoelen, warm huis',
+        era: 'Heden · Zacht gouden avondlicht',
+        moodColor: '#b58d5b',
+        twist: 'Dezelfde kamer als Spread 13, jaren later — het beeld vertelt teder wie gemist wordt',
+        story: 'Soms wordt het even stil in de grote kamer.\nTwee stoelen blijven leeg — en wat worden ze gemist.\nMaar het licht bij Oma Landa blijft aan, de deur blijft open, en ze zit er nooit alleen.',
+        visual: 'Exact dezelfde kamer als Spread 13: Opa’s grijze oorfauteuil staat rustig leeg met een bril en opgevouwen puzzel ernaast; bij de tafel staat één lege stoel (Ome Teuns plek) in een zachte straal avondzon. Oma Landa zit warm met tante aan tafel; door de deur met ruitjes stappen de ouders en een broer binnen; voor de bank ligt de 13-jarige familiehond rustig en grijs om de snuit.',
+        dove: 'Zit stil op de vensterbank in het gouden avondlicht.',
+        flow: 'Van de warme kamer stappen we op Spread 16 nog één keer naar buiten — de cirkel sluit zich.',
+        refs: ['L-Huis-OmaCily-binnen.jpg', 'P-OmaCily.jpg', 'P-Familiehond.jpg', 'P-Familie-ouders-tante.jpg']
+      },
+      {
+        id: 16,
+        code: 'Spread 16',
+        file: '16-terug-halve-zon.jpg',
+        title: 'Terug naar de halve zon',
+        era: 'Heden · Finale & spiegel van de Intro-spread',
+        moodColor: '#d99a38',
+        twist: 'Buiten het snelle moderne heden, binnen de open deur — zonder expliciete onthulling',
+        story: 'Buiten draait de wereld steeds sneller.\nNieuwe geluiden, nieuwe haast, iedereen druk onderweg.\nMaar elke keer weer slaat iemand die bekende kromme straat in.\nDe deur staat op een kiertje, de tafel ruikt naar zondag —\nen wie heel goed luistert, hoort ergens nog zachtjes een liedje zonder woorden.\nHmm-hm-hmm, hm-hm-hmm…',
+        visual: 'Links/achtergrond: hedendaagse straat met gehaaste voorbijgangers op hun telefoon (eentje stapt bijna in een plasje terwijl een kat hem verbaasd aankijkt). Rechts/voorgrond: warm licht uit Oma Landa’s open voordeur; volwassen Imme (schuin van achteren), haar vriend en een heel klein kindje stappen naar binnen; op de mat staat een piepklein paar rode laarsjes; de oude 13-jarige hond kwispelt blij; binnen staan Oma, tante, ouders en broers met open armen. Boven de daken opnieuw de halve zon!',
+        dove: 'Zweeft nog één keer hoog boven de halve zon in de gouden avondlucht.',
+        flow: 'Spiegelt de Intro-spread — het boek sluit als een volledige cirkel.',
+        refs: ['L-Lindenheuvel-huizen.jpg', 'P-OmaCily.jpg', 'P-Familiehond.jpg']
+      }
+    ];
+
+    const SMOELTJES = [
+      // Wortels
+      { file: 'P-Nic-jong.jpg', name: 'Nic (jong, ~14)', cat: 'wortels', role: 'Overgrootopa als jongen uit Grevenbicht met zijn bruine koffertje.', spreads: [3, 4] },
+      { file: 'P-Nic-mijnwerker.jpg', name: 'Nic (mijnwerker)', cat: 'wortels', role: '30 jaar ondergronds in de Maurits + steenhouwerij. Buiten altijd op klompen.', spreads: [4, 5, 6, 7] },
+      { file: 'P-Nic-oud.jpg', name: 'Nic (ouder, ~60)', cat: 'wortels', role: 'Met zijn grijze tweed hoedje en klompen: bij de sluiting (1967) en als bouwhulp naast Hub.', spreads: [10, 11] },
+      { file: 'P-Bib-jong.jpg', name: 'Bib (jong, thuis)', cat: 'wortels', role: 'Overgrootoma: pittige tante van buiten, hart zo groot als de hele straat.', spreads: [6, 7, 8, 9] },
+      { file: 'P-Bib-oud.jpg', name: 'Bib (ouder, ~65)', cat: 'wortels', role: 'Krullend donker haar, brede open lach en lichte blouse met kanten kraag.', spreads: [] },
+      // Opa, Oma & Teun
+      { file: 'P-Hub-jongen.jpg', name: 'Hub als jongen (~9)', cat: 'opa-oma', role: 'Jonge Opa Landa: boterhammen op Nics fiets, voetballen, en later een stoel bijschuiven voor Teun.', spreads: [4, 8] },
+      { file: 'P-Hub-bouwer.jpg', name: 'Hub als bouwer (~35)', cat: 'opa-oma', role: 'Sterke armen, horloge, troffel en duimstok — metselt huizen en garages in de wijk.', spreads: [9, 11] },
+      { file: 'P-OpaHub-buiten.jpeg', name: 'Opa Landa (buiten)', cat: 'opa-oma', role: 'Bruine jas met teddykraag, zwart haar met inhammen en volle kruin, altijd neuriënd.', spreads: [0, 1, 14] },
+      { file: 'P-OpaHub-binnen.jpg', name: 'Opa Landa (binnen)', cat: 'opa-oma', role: 'Geruit hemd, bril aan het hemd, horloge — "Sleu-tel, sleu-tel!" en aan de kop van de tafel.', spreads: [12, 13] },
+      { file: 'P-OmaCily-jong.jpg', name: 'Oma Landa (jong, ~23)', cat: 'opa-oma', role: 'Slank boerenmeisje uit Graetheide op de dansvloer in het Volkshuis (met dat wenkbrauwtje!).', spreads: [9] },
+      { file: 'P-OmaCily.jpg', name: 'Oma Landa (nu)', cat: 'opa-oma', role: 'Spiegeleitjes met boter, zoervleis op zondag, kookboekjes en een deur die altijd open staat.', spreads: [12, 13, 15, 16] },
+      { file: 'P-Teun-jong.jpg', name: 'Teun Aqualini (jong)', cat: 'opa-oma', role: 'Slanke Italiaanse jongen uit het vrijgezellenhuis die een broer werd voor Opa Landa.', spreads: [8] },
+      { file: 'P-Teun-oud.jpg', name: 'Ome Teun (ouder)', cat: 'opa-oma', role: 'Kaal met zwart-witte baseball cap, klein ankertje op zijn rechterhand, geliefde oom aan tafel.', spreads: [13] },
+      // Imme & Familie
+      { file: 'P-Imme-klein-buiten.jpg', name: 'Imme (buiten, ~5)', cat: 'familie', role: 'Bruine vlechtjes met rode elastiekjes, eigenwijze gele regenjas en rode laarsjes.', spreads: [0, 1, 12, 14] },
+      { file: 'P-Imme-klein-binnen.jpg', name: 'Imme (binnen)', cat: 'familie', role: 'Gestreept shirtje, tuinbroek en wollen sokjes aan Oma’s zondagse tafel.', spreads: [13] },
+      { file: 'P-Familie-broers-kind.jpg', name: 'Broers van Imme (kind)', cat: 'familie', role: 'Oudere broer (donkerblond, blauwe ogen) en jongste broer (bruin haar met matje in de nek!).', spreads: [13] },
+      { file: 'P-Familie-ouders-tante.jpg', name: 'Ouders van Imme & tante', cat: 'familie', role: 'Vader (kaal, grijs/groene ogen), moeder (bruin haar) en tante (warme gelijkenis met Oma Landa).', spreads: [13, 15, 16] },
+      { file: 'P-Familiehond.jpg', name: 'De familiehond', cat: 'familie', role: 'Grote langharige zwarte Landseer × Berner Sennen met witte bef, gespikkelde snuit en rood tuigje.', spreads: [14, 15, 16] },
+      // Plekken
+      { file: 'L-Lindenheuvel-huizen.jpg', name: 'Huizen Lindenheuvel', cat: 'plekken', role: 'Blokken van 2–4 rode bakstenen mijnwerkershuizen onder één dak in de halve zon.', spreads: [0, 1, 3, 6, 7, 10, 11, 16] },
+      { file: 'L-Kerk-Lindenheuvel.jpg', name: 'Kerk Bloemenmarkt', cat: 'plekken', role: 'O.L. Vrouw van Altijddurende Bijstand (1928–29) in het hart van de wijk.', spreads: [0, 1, 4, 10] },
+      { file: 'L-Huis-OmaCily-binnen.jpg', name: 'Huis van Oma Landa (binnen)', cat: 'plekken', role: 'Donkere baksteen, witte balken, kroonluchter, vitrinekast, oorfauteuil en grote houten tafel.', spreads: [12, 13, 15] }
+    ];
+
+    // State
+    let currentIndex = 0;
+    let currentTab = 'book';
+    let currentCat = 'all';
+    const loadedStatus = {}; // id -> true/false
+    const STORAGE_KEY = 'koempelkind_review_v1';
+    let reviewData = {};
+    try { reviewData = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) { reviewData = {}; }
+
+    function saveReview() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(reviewData)); } catch (e) {}
+    }
+
+    function getReview(id) {
+      if (!reviewData[id]) reviewData[id] = { flow: false, fun: false, depth: false, approved: false, note: '' };
+      return reviewData[id];
+    }
+
+    // Probe all spread images asynchronously so counters & flow view update automatically as images are added!
+    function probeAllSpreads() {
+      let checked = 0;
+      SPREADS.forEach((s) => {
+        const img = new Image();
+        img.onload = () => {
+          loadedStatus[s.id] = true;
+          checked++;
+          onProbeProgress(checked);
+        };
+        img.onerror = () => {
+          loadedStatus[s.id] = false;
+          checked++;
+          onProbeProgress(checked);
+        };
+        img.src = SPREAD_BASE + s.file;
+      });
+    }
+
+    function onProbeProgress(checked) {
+      const readyCount = Object.values(loadedStatus).filter(Boolean).length;
+      document.getElementById('ready-counter').textContent = `${readyCount} / ${SPREADS.length}`;
+      if (checked === SPREADS.length) {
+        renderCurrentSpread();
+        renderFilmstrip();
+        renderFlowGrid();
+      }
+    }
+
+    // Tabs
+    function setTab(tab) {
+      currentTab = tab;
+      ['book', 'flow', 'smoeltjes'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? 'tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors whitespace-nowrap'
+          : 'tab-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85 transition-colors whitespace-nowrap';
+      });
+      if (tab === 'flow') renderFlowGrid();
+      if (tab === 'smoeltjes') renderSmoeltjes();
+    }
+
+    // Populate dropdown
+    function initSelect() {
+      const sel = document.getElementById('spread-select');
+      sel.innerHTML = SPREADS.map((s, idx) =>
+        `<option value="${idx}">${s.code} · ${s.title}</option>`
+      ).join('');
+      sel.addEventListener('change', (e) => goToSpread(Number(e.target.value)));
+    }
+
+    function goToSpread(idx) {
+      currentIndex = Math.max(0, Math.min(SPREADS.length - 1, idx));
+      document.getElementById('spread-select').value = String(currentIndex);
+      if (currentTab !== 'book') setTab('book');
+      renderCurrentSpread();
+      renderFilmstrip();
+    }
+
+    function renderCurrentSpread() {
+      const s = SPREADS[currentIndex];
+      const hasImg = !!loadedStatus[s.id];
+
+      document.getElementById('prev-btn').disabled = currentIndex === 0;
+      document.getElementById('next-btn').disabled = currentIndex === SPREADS.length - 1;
+
+      const imgEl = document.getElementById('spread-img');
+      const phEl = document.getElementById('spread-placeholder');
+      const overlayEl = document.getElementById('story-overlay');
+      const showText = document.getElementById('toggle-text').checked;
+      const showFold = document.getElementById('toggle-fold').checked;
+
+      document.getElementById('book-fold-el').classList.toggle('hidden', !showFold);
+
+      if (hasImg) {
+        imgEl.src = SPREAD_BASE + s.file;
+        imgEl.alt = `${s.code} · ${s.title}`;
+        imgEl.classList.remove('hidden');
+        phEl.classList.add('hidden');
+        overlayEl.classList.toggle('hidden', !showText);
+        document.getElementById('overlay-label').textContent = `${s.code} · ${s.title}`;
+        document.getElementById('overlay-text').textContent = s.story;
+      } else {
+        imgEl.classList.add('hidden');
+        overlayEl.classList.add('hidden');
+        phEl.classList.remove('hidden');
+        phEl.style.background = `linear-gradient(135deg, ${s.moodColor}24 0%, transparent 65%)`;
+        document.getElementById('ph-badge').textContent = s.code;
+        document.getElementById('ph-era').textContent = s.era;
+        document.getElementById('ph-title').textContent = s.title;
+        document.getElementById('ph-twist').textContent = s.twist;
+        document.getElementById('ph-file').textContent = s.file;
+        document.getElementById('ph-story').textContent = s.story;
+        document.getElementById('ph-visual').textContent = s.visual;
+        document.getElementById('ph-dove').textContent = `Duif: ${s.dove}`;
+        document.getElementById('ph-flow').textContent = `Flow: ${s.flow}`;
+        document.getElementById('ph-refs').innerHTML = s.refs.map(r =>
+          `<button onclick="openBibLightbox('${r}')" class="text-xs px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:opacity-80">${r.replace(/\.(jpg|jpeg)$/,'')}</button>`
+        ).join('');
+      }
+
+      // Details panel
+      document.getElementById('detail-heading').textContent = `${s.code} · ${s.title} (${s.era})`;
+      const statusEl = document.getElementById('detail-status');
+      statusEl.textContent = hasImg ? 'Plaat klaar' : 'Wacht op generatie';
+      statusEl.className = hasImg
+        ? 'text-xs px-2 py-0.5 rounded-full bg-[var(--success)]/15 text-[var(--success)] border border-[var(--success)]/30 font-medium'
+        : 'text-xs px-2 py-0.5 rounded-full bg-[var(--warning)]/15 text-[var(--warning)] border border-[var(--warning)]/30 font-medium';
+
+      document.getElementById('detail-story').textContent = s.story;
+      document.getElementById('detail-visual').textContent = s.visual;
+      document.getElementById('detail-dove').textContent = s.dove;
+      document.getElementById('detail-flow').textContent = s.flow;
+      document.getElementById('detail-refs').innerHTML = s.refs.map(r =>
+        `<button onclick="openBibLightbox('${r}')" class="px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)] hover:opacity-80">${r.replace(/\.(jpg|jpeg)$/,'')}</button>`
+      ).join('');
+
+      // Review checkboxes & note
+      const rev = getReview(s.id);
+      document.getElementById('chk-flow').checked = rev.flow;
+      document.getElementById('chk-fun').checked = rev.fun;
+      document.getElementById('chk-depth').checked = rev.depth;
+      document.getElementById('chk-approved').checked = rev.approved;
+      document.getElementById('spread-note').value = rev.note || '';
+    }
+
+    function renderFilmstrip() {
+      const strip = document.getElementById('filmstrip');
+      const readyCount = Object.values(loadedStatus).filter(Boolean).length;
+      document.getElementById('strip-progress').textContent = `${readyCount} van ${SPREADS.length} getekend`;
+
+      strip.innerHTML = SPREADS.map((s, idx) => {
+        const active = idx === currentIndex;
+        const hasImg = !!loadedStatus[s.id];
+        const rev = getReview(s.id);
+        const borderCls = active
+          ? 'border-[var(--primary)] ring-2 ring-[var(--primary)]/30'
+          : 'border-[var(--border)] opacity-85 hover:opacity-100';
+        return `
+          <button onclick="goToSpread(${idx})" class="shrink-0 w-32 rounded-lg overflow-hidden border ${borderCls} bg-[var(--background)] text-left transition-all">
+            <div class="w-full aspect-[16/9] relative overflow-hidden flex items-center justify-center" style="background:${s.moodColor}28">
+              ${hasImg
+                ? `<img src="${SPREAD_BASE}${s.file}" alt="${s.code}" class="w-full h-full object-cover" />`
+                : `<span class="text-xs font-bold opacity-70">${s.code}</span>`}
+              ${rev.approved ? `<span class="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-[var(--success)] border border-white"></span>` : ''}
+            </div>
+            <div class="px-2 py-1 truncate text-xs font-medium">${s.code}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderFlowGrid() {
+      const readyCount = Object.values(loadedStatus).filter(Boolean).length;
+      const approvedCount = SPREADS.filter(s => getReview(s.id).approved).length;
+      document.getElementById('flow-stats').textContent = `${readyCount}/${SPREADS.length} platen klaar · ${approvedCount} afgevinkt`;
+
+      document.getElementById('flow-grid').innerHTML = SPREADS.map((s, idx) => {
+        const hasImg = !!loadedStatus[s.id];
+        const rev = getReview(s.id);
+        return `
+          <div onclick="goToSpread(${idx})" class="cursor-pointer rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] transition-colors flex flex-col">
+            <div class="w-full aspect-[16/9] relative flex items-center justify-center p-3" style="background:${s.moodColor}24">
+              ${hasImg
+                ? `<img src="${SPREAD_BASE}${s.file}" alt="${s.title}" class="w-full h-full object-cover absolute inset-0" />`
+                : `<div class="text-center space-y-1">
+                    <div class="text-xs font-semibold opacity-75">${s.code} · ${s.era}</div>
+                    <div class="text-xs text-[var(--muted-foreground)] line-clamp-2">${s.twist}</div>
+                  </div>`}
+              <span class="absolute top-2 left-2 text-xs font-semibold px-2 py-0.5 rounded-md bg-[var(--background)]/90 border border-[var(--border)]">${s.code}</span>
+              ${hasImg ? `<span class="absolute top-2 right-2 text-xs px-2 py-0.5 rounded-md bg-[var(--success)]/90 text-white font-medium">Klaar</span>` : ''}
+            </div>
+            <div class="p-3 space-y-1.5 flex-1 flex flex-col justify-between">
+              <div>
+                <h3 class="text-sm font-bold">${s.title}</h3>
+                <p class="text-xs text-[var(--muted-foreground)] mt-0.5 line-clamp-2">${s.flow}</p>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${s.moodColor}"></span>
+                  ${s.era.split('·')[0].trim()}
+                </span>
+                <span>${rev.note ? 'Notitie aanwezig' : (rev.approved ? 'Akkoord' : 'Open')}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSmoeltjes() {
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        const active = btn.dataset.cat === currentCat;
+        btn.className = active
+          ? 'cat-btn px-2.5 py-1 rounded-lg border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold'
+          : 'cat-btn px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85 font-medium';
+      });
+
+      const items = currentCat === 'all' ? SMOELTJES : SMOELTJES.filter(x => x.cat === currentCat);
+      document.getElementById('smoeltjes-grid').innerHTML = items.map(item => `
+        <div class="rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--card)] flex flex-col">
+          <div onclick="openLightbox('${BIB_BASE}${item.file}', '${item.name.replace(/'/g, "\\'")}')" class="w-full aspect-[4/3] bg-[var(--background)] overflow-hidden cursor-zoom-in border-b border-[var(--border)]">
+            <img src="${BIB_BASE}${item.file}" alt="${item.name}" class="w-full h-full object-contain hover:scale-[1.02] transition-transform" />
+          </div>
+          <div class="p-3 space-y-2 flex-1 flex flex-col justify-between">
+            <div>
+              <h3 class="text-sm font-bold">${item.name}</h3>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5 leading-relaxed">${item.role}</p>
+            </div>
+            <div class="flex flex-wrap gap-1 pt-1">
+              ${item.spreads.length
+                ? item.spreads.map(sid => {
+                    const label = sid === 0 ? 'Intro' : `S${sid}`;
+                    return `<button onclick="goToSpread(${sid})" class="text-xs px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)]">${label}</button>`;
+                  }).join('')
+                : `<span class="text-xs text-[var(--muted-foreground)]">Referentievel</span>`
+              }
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Lightbox
+    function openLightbox(src, title) {
+      document.getElementById('lb-img').src = src;
+      document.getElementById('lb-title').textContent = title;
+      document.getElementById('lightbox').classList.remove('hidden');
+    }
+    function openBibLightbox(filename) {
+      const found = SMOELTJES.find(s => s.file === filename);
+      openLightbox(BIB_BASE + filename, found ? found.name : filename);
+    }
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.add('hidden');
+    }
+
+    // Wire events
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => setTab(btn.dataset.tab)));
+    document.querySelectorAll('.cat-btn').forEach(btn => btn.addEventListener('click', () => {
+      currentCat = btn.dataset.cat;
+      renderSmoeltjes();
+    }));
+    document.getElementById('prev-btn').addEventListener('click', () => goToSpread(currentIndex - 1));
+    document.getElementById('next-btn').addEventListener('click', () => goToSpread(currentIndex + 1));
+    document.getElementById('toggle-text').addEventListener('change', renderCurrentSpread);
+    document.getElementById('toggle-fold').addEventListener('change', renderCurrentSpread);
+    document.getElementById('spread-img').addEventListener('click', () => {
+      const s = SPREADS[currentIndex];
+      openLightbox(SPREAD_BASE + s.file, `${s.code} · ${s.title}`);
+    });
+    document.getElementById('lb-close').addEventListener('click', closeLightbox);
+    document.getElementById('lightbox').addEventListener('click', (e) => {
+      if (e.target.id === 'lightbox') closeLightbox();
+    });
+
+    ['flow', 'fun', 'depth', 'approved'].forEach(k => {
+      document.getElementById(`chk-${k}`).addEventListener('change', (e) => {
+        getReview(SPREADS[currentIndex].id)[k] = e.target.checked;
+        saveReview();
+        renderFilmstrip();
+      });
+    });
+    document.getElementById('spread-note').addEventListener('input', (e) => {
+      getReview(SPREADS[currentIndex].id).note = e.target.value;
+      saveReview();
+    });
+
+    document.getElementById('copy-notes-btn').addEventListener('click', () => {
+      const lines = SPREADS.map(s => {
+        const r = getReview(s.id);
+        const flags = [r.flow && 'flow', r.fun && 'leuk', r.depth && 'diepte', r.approved && 'AKKOORD'].filter(Boolean).join(', ');
+        if (!flags && !r.note) return null;
+        return `- ${s.code} (${s.title}): [${flags || 'open'}]${r.note ? ' — ' + r.note : ''}`;
+      }).filter(Boolean);
+      const out = lines.length ? lines.join('\n') : 'Nog geen notities of vinkjes ingevuld.';
+      navigator.clipboard?.writeText(out);
+      const btn = document.getElementById('copy-notes-btn');
+      btn.textContent = 'Gekopieerd!';
+      setTimeout(() => { btn.textContent = 'Kopieer feedback'; }, 1500);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+      if (document.activeElement.tagName === 'TEXTAREA' || document.activeElement.tagName === 'INPUT') return;
+      if (currentTab === 'book') {
+        if (e.key === 'ArrowRight') goToSpread(currentIndex + 1);
+        if (e.key === 'ArrowLeft') goToSpread(currentIndex - 1);
+      }
+    });
+
+    // Init
+    initSelect();
+    setTab('book');
+    renderCurrentSpread();
+    renderFilmstrip();
+    probeAllSpreads();
+  </script>
+</body>
+</html>
